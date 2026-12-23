@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- To translate or reword, define the same names in the app's own strings: they win over these. -->
+<resources>
+    <string name="diode_close">Close</string>
+    <string name="diode_step_back">Previous step</string>
+    <string name="diode_erase">Erase</string>
+    <string name="diode_clear">Clear all</string>
+    <string name="diode_decimal">Decimal separator</string>
+    <string name="diode_to_fill">To fill in</string>
+    <!-- 1: what is left. 2: the limit. -->
+    <string name="diode_left">%1$s left of %2$s</string>
+    <!-- 1: how far over. 2: the limit. -->
+    <string name="diode_over">%1$s over the %2$s limit</string>
+</resources>
