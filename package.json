@@ -1,0 +1,17 @@
+{
+  "name": "@petouha/diode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dot-matrix design system inspired by Nothing OS",
+  "license": "MIT",
+  "type": "module",
+  "files": ["web/lib", "docs/licenses"],
+  "exports": {
+    ".": { "types": "./web/lib/diode.d.ts", "default": "./web/lib/diode.js" },
+    "./tokens": { "types": "./web/lib/tokens.d.ts", "default": "./web/lib/tokens.js" },
+    "./diode.css": "./web/lib/diode.css",
+    "./fonts.css": "./web/lib/fonts.css"
+  },
+  "sideEffects": true,
+  "scripts": { "test": "node --test web/test/*.test.js" }
+}

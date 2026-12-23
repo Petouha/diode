@@ -1,0 +1,162 @@
+@import url("./tokens.css");
+
+/* Nothing applies outside “diode-” classes and elements: this sheet lives alongside the project's own. */
+
+/* --- root: goes on <html>, or on the area concerned --- */
+.diode { color-scheme: light dark; background: var(--diode-page); color: var(--diode-text); font: var(--diode-body); }
+.diode[data-theme="light"] { color-scheme: light; }
+.diode[data-theme="dark"] { color-scheme: dark; }
+:where([class^="diode-"], [class*=" diode-"]) { box-sizing: border-box; min-width: 0; }
+:where([class^="diode-"], [class*=" diode-"]):focus-visible,
+:where(.diode-chip, .diode-segmented label, .diode-rounds label, .diode-row):has(:focus-visible) { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
+
+/* --- text --- */
+.diode-display { font: var(--diode-display); letter-spacing: var(--diode-display-tracking); margin: 0; }
+.diode-title { font: var(--diode-title); letter-spacing: var(--diode-title-tracking); margin: 0; }
+.diode-heading { font: var(--diode-heading); margin: 0; }
+.diode-body { font: var(--diode-body); margin: 0; }
+.diode-support { font: var(--diode-support); color: var(--diode-text-muted); margin: 0; }
+.diode-mono { font: var(--diode-mono); margin: 0; }
+
+/* --- dots, icons, measures --- */
+diode-dots { display: block; height: 14px; }
+diode-dots[large] { height: clamp(56px, 16vw, 92px); }
+diode-dots svg { display: block; height: 100%; max-width: 100%; overflow: visible; fill: currentColor; }
+diode-icon { display: inline-block; width: 24px; height: 24px; flex: none; }
+diode-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+diode-grid { display: block; }
+diode-grid svg { display: block; width: 100%; }
+diode-grid circle { fill: var(--diode-text); transition: fill .3s; transition-delay: calc(var(--i, 0) * 3ms); }
+.diode-legend i { border-radius: 50%; aspect-ratio: 1; background: var(--diode-text); }
+diode-grid [data-tone="spent"] { fill: var(--diode-control); }
+diode-grid [data-tone="reserved"] { fill: var(--diode-dot-reserved); }
+diode-grid :is([data-tone="latest"], [data-tone="over"]) { fill: var(--diode-signal); }
+.diode-legend [data-tone="spent"] { background: var(--diode-control); }
+.diode-legend [data-tone="reserved"] { background: var(--diode-dot-reserved); }
+.diode-legend [data-tone="latest"] { background: var(--diode-signal); }
+.diode-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; list-style: none; font: var(--diode-support); color: var(--diode-text-muted); }
+.diode-legend li { display: flex; align-items: center; gap: 6px; }
+.diode-legend i { width: 10px; }
+
+diode-meter { display: flex; gap: 4px; height: 7px; }
+diode-meter i { flex: 1; border-radius: 4px; background: var(--diode-control); transition: background-color .3s; }
+diode-meter i[data-on] { background: var(--diode-text); }
+diode-meter[data-over] i { background: var(--diode-signal); }
+
+diode-dial { display: block; aspect-ratio: 1; }
+diode-dial > svg { display: block; width: 100%; height: 100%; }
+diode-dial line { stroke: var(--diode-control); stroke-width: 1.6; }
+diode-dial line[data-past] { stroke: var(--diode-outline); }
+diode-dial line[data-today] { stroke: var(--diode-text); stroke-width: 2.4; }
+diode-dial [data-now] { fill: var(--diode-signal); }
+diode-dial text { font: 400 28px Geist, system-ui, sans-serif; letter-spacing: -.04em; fill: var(--diode-text); text-anchor: middle; }
+diode-dial svg svg { fill: var(--diode-text-muted); overflow: visible; }
+
+/* --- buttons --- */
+.diode-button, .diode-icon-button, diode-keypad button { appearance: none; border: 0; margin: 0; color: var(--diode-text); background: var(--diode-control); border-radius: 999px; cursor: pointer; text-decoration: none; transition: scale .16s ease-out, background-color .16s; }
+.diode-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 24px; font: var(--diode-heading); text-align: center; }
+.diode-button--primary { background: var(--diode-filled); color: var(--diode-on-filled); }
+.diode-button--quiet, .diode-button--danger { background: transparent; box-shadow: inset 0 0 0 1.5px var(--diode-control); font: var(--diode-body); }
+.diode-button--danger { color: var(--diode-signal-text); }
+.diode-button--wide { display: flex; width: 100%; }
+.diode-icon-button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; }
+.diode-icon-button--quiet { background: transparent; color: var(--diode-text-muted); }
+:is(.diode-button, .diode-icon-button, .diode-tile, diode-keypad button):active:not(:disabled) { scale: .96; }
+div.diode-tile:active { scale: none; }
+.diode-button:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { :is(.diode-button--quiet, .diode-button--danger, .diode-icon-button--quiet):hover { background: var(--diode-control); } }
+
+/* --- choosing: real <input> elements, so the keyboard, forms and bindings just work --- */
+:is(.diode-chip, .diode-segmented label, .diode-rounds label) { position: relative; cursor: pointer; }
+:is(.diode-chip, .diode-segmented label, .diode-rounds label) input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.diode-chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+.diode-chip { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 18px; border-radius: 999px; background: var(--diode-control); font: var(--diode-body); transition: background-color .16s; }
+.diode-chip:has(:checked) { background: var(--diode-filled); color: var(--diode-on-filled); }
+.diode-segmented { display: flex; gap: 4px; padding: 4px; border: 0; margin: 0; border-radius: 999px; background: var(--diode-card); }
+.diode-segmented label { flex: 1; display: grid; place-items: center; min-height: 48px; padding: 0 8px; border-radius: 999px; text-align: center; color: var(--diode-text-muted); font: var(--diode-body); transition: background-color .16s; }
+.diode-segmented label:has(:checked) { background: var(--diode-control); color: var(--diode-text); }
+.diode-rounds { display: flex; border: 0; margin: 0; padding: 0; }
+.diode-rounds label { flex: 1; display: grid; justify-items: center; align-content: start; gap: 10px; padding: 8px 4px; border-radius: var(--diode-radius-card); text-align: center; font: var(--diode-support); color: var(--diode-text-muted); }
+.diode-rounds diode-icon { box-sizing: border-box; width: 64px; height: 64px; padding: 20px; border-radius: 50%; background: var(--diode-control); color: var(--diode-text); transition: background-color .16s; }
+.diode-rounds label:has(:checked) { color: var(--diode-text); }
+.diode-rounds label:has(:checked) diode-icon { background: var(--diode-filled); color: var(--diode-on-filled); }
+
+.diode-switch { appearance: none; flex: none; position: relative; width: 56px; height: 32px; margin: 0; border: 2px solid var(--diode-outline); border-radius: 16px; background: transparent; cursor: pointer; transition: background-color .2s; }
+.diode-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--diode-outline); transition: translate .22s ease-out; }
+.diode-switch:checked { background: var(--diode-filled); border-color: var(--diode-filled); }
+.diode-switch:checked::after { translate: 24px; background: var(--diode-on-filled); }
+.diode-check { appearance: none; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; border: 2px solid var(--diode-outline); border-radius: 50%; cursor: pointer; }
+.diode-check:checked { background: var(--diode-filled); border-color: var(--diode-filled); }
+.diode-check:checked::after { content: ""; width: 5px; height: 10px; margin-top: -3px; border: solid var(--diode-on-filled); border-width: 0 2px 2px 0; rotate: 45deg; }
+
+/* --- inputs --- */
+.diode-field { display: grid; gap: 8px; }
+.diode-field > label, .diode-field > :first-child { font: var(--diode-support); color: var(--diode-text-muted); padding-left: 4px; }
+.diode-input { width: 100%; min-height: 60px; padding: 0 24px; border: 2px solid transparent; border-radius: 999px; background: var(--diode-card); color: var(--diode-text); font: var(--diode-body); }
+.diode-input::placeholder { color: var(--diode-text-muted); opacity: 1; }
+.diode-input[aria-invalid="true"] { border-color: var(--diode-signal-text); }
+.diode-error { font: var(--diode-support); color: var(--diode-signal-text); margin: 0; padding-left: 4px; }
+diode-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+diode-keypad button { display: grid; place-items: center; min-height: 54px; padding: 0; font: 400 1.375rem/1 "Geist Mono", ui-monospace, monospace; touch-action: manipulation; user-select: none; }
+
+/* --- segmented lists --- */
+.diode-list { display: grid; gap: var(--diode-row-gap); margin: 0; padding: 0; border-radius: var(--diode-radius-card); overflow: hidden; list-style: none; }
+.diode-row { appearance: none; border: 0; margin: 0; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 20px; border-radius: var(--diode-radius-inner); background: var(--diode-card); color: var(--diode-text); font: var(--diode-body); text-align: start; text-decoration: none; }
+.diode-row > :first-child:not(input, diode-icon, diode-dots), .diode-row > :is(input, diode-icon, diode-dots) + * { flex: 1; }
+.diode-row b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diode-row--todo > :last-child { color: var(--diode-text-muted); }
+.diode-row:has(.diode-check:not(:checked)) { color: var(--diode-text-muted); }
+.diode-row:has(.diode-check:not(:checked)) .diode-check + * { text-decoration: line-through; }
+:is(button, a, label).diode-row { cursor: pointer; }
+:is(button, a, label).diode-row:active { background: var(--diode-control); }
+@media (hover: hover) { :is(button, a, label).diode-row:hover { background: color-mix(in srgb, var(--diode-control) 50%, var(--diode-card)); } }
+:is(button, a, label).diode-row:focus-visible, .diode-row:has(:focus-visible) { outline-offset: -3px; }
+.diode-group { display: grid; gap: 10px; padding: 16px 20px; border-radius: var(--diode-radius-inner); background: var(--diode-card); }
+.diode-group > :first-child { display: flex; justify-content: space-between; gap: 12px; font: var(--diode-heading); }
+
+/* --- tiles: four columns, a smaller tile fills a gap --- */
+.diode-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; align-items: start; gap: var(--diode-between-cards); }
+.diode-tile { appearance: none; border: 0; margin: 0; position: relative; display: flex; overflow: hidden; width: 100%; padding: 0; background: var(--diode-card); color: var(--diode-text); font: var(--diode-body); text-align: start; text-decoration: none; transition: scale .16s ease-out; }
+:is(button, a).diode-tile { cursor: pointer; }
+.diode-tile--round { aspect-ratio: 1; border-radius: 50%; align-items: center; justify-content: center; }
+.diode-tile--round > diode-icon { width: 34%; height: 34%; }
+.diode-tile--round > diode-dots { height: 34%; }
+.diode-tile--pill { grid-column: span 2; height: 100%; min-height: 72px; padding: 0 16px; border-radius: 999px; align-items: center; justify-content: center; gap: 10px; }
+.diode-tile--square, .diode-tile--dial { grid-column: span 2; grid-row: span 2; aspect-ratio: 1; }
+.diode-tile--square { flex-direction: column; justify-content: space-between; padding: 16px; border-radius: var(--diode-radius-card); }
+.diode-tile--square .diode-title { white-space: nowrap; }
+.diode-tile--dial { border-radius: 50%; }
+.diode-tile--dial > diode-dial { width: 100%; }
+.diode-tile--banner { grid-column: 1 / -1; flex-direction: column; gap: 16px; padding: 20px; border-radius: var(--diode-radius-card); }
+.diode-tile--primary { background: var(--diode-filled); color: var(--diode-on-filled); }
+.diode-tile--signal { background: var(--diode-signal); color: var(--diode-on-signal); }
+.diode-tile--now::before { content: ""; position: absolute; top: 16px; right: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--diode-signal); }
+.diode-tile--round.diode-tile--now::before { top: 21%; left: 21%; right: auto; }
+.diode-over { color: var(--diode-signal-text); }
+
+/* --- what floats --- */
+.diode-glass { background: color-mix(in srgb, var(--diode-card) 72%, transparent); backdrop-filter: blur(28px); border: 1px solid color-mix(in srgb, var(--diode-text) 9%, transparent); }
+.diode-bar { position: fixed; inset: auto 0 max(16px, env(safe-area-inset-bottom)); z-index: 10; display: flex; justify-content: center; align-items: center; gap: 10px; pointer-events: none; }
+.diode-bar > * { pointer-events: auto; }
+.diode-bar nav { display: flex; padding: 6px; border-radius: 999px; }
+.diode-bar .diode-icon-button { width: 52px; height: 52px; background: transparent; }
+.diode-bar .diode-icon-button[aria-current] { background: var(--diode-control); }
+.diode-bar > .diode-icon-button { width: 66px; height: 66px; background: var(--diode-signal); color: var(--diode-on-signal); }
+.diode-undo { position: fixed; inset: auto 12px calc(94px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; justify-content: space-between; max-width: 480px; margin-inline: auto; min-height: 56px; padding: 0 8px 0 20px; border-radius: 28px; font: var(--diode-support); }
+.diode-undo[hidden] { display: none; }
+.diode-undo button { appearance: none; border: 0; background: none; color: inherit; min-height: 48px; padding: 0 14px; font: var(--diode-heading); cursor: pointer; }
+
+.diode-sheet { position: fixed; inset: auto 8px 8px; width: auto; max-width: 480px; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 20px; border: 0; border-radius: var(--diode-radius-sheet); background: var(--diode-card); color: var(--diode-text); overflow-y: auto; overscroll-behavior: contain; translate: 0 110%; transition: translate .35s cubic-bezier(.2, .8, .25, 1), overlay .35s allow-discrete, display .35s allow-discrete; }
+.diode-sheet:focus { outline: 0; }
+.diode-sheet[open] { display: grid; gap: 16px; translate: 0; }
+@starting-style { .diode-sheet[open] { translate: 0 110%; } }
+.diode-sheet::backdrop { background: var(--diode-scrim); opacity: 0; transition: opacity .25s, overlay .25s allow-discrete, display .25s allow-discrete; }
+.diode-sheet[open]::backdrop { opacity: 1; }
+@starting-style { .diode-sheet[open]::backdrop { opacity: 0; } }
+.diode-sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--diode-mono); }
+
+@media (prefers-reduced-motion: reduce) {
+  :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-meter i, diode-keypad button),
+  .diode-switch::after, .diode-sheet, .diode-sheet::backdrop { transition: none !important; }
+}
