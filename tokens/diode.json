@@ -1,0 +1,155 @@
+{
+  "color": {
+    "page": {
+      "description": "The background: pure black, or a very light gray.",
+      "dark": "#000000",
+      "light": "#F0F0F0"
+    },
+    "card": {
+      "description": "A tile, a list row.",
+      "dark": "#1C1C1C",
+      "light": "#FCFCFC"
+    },
+    "control": {
+      "description": "One step above the tile: keys, chips, unlit dots.",
+      "dark": "#303030",
+      "light": "#E0E0E0"
+    },
+    "text": {
+      "description": "Main text, and free dots.",
+      "dark": "#F0F0F0",
+      "light": "#1B1B1B"
+    },
+    "textMuted": {
+      "description": "The same text at 60%: details, legends, labels.",
+      "dark": "#A3A3A3",
+      "light": "#5F5F5F"
+    },
+    "outline": {
+      "description": "An outline that has to be seen: field, empty checkbox.",
+      "dark": "#8C8C8C",
+      "light": "#737373"
+    },
+    "dotReserved": {
+      "description": "A dot reserved by an envelope.",
+      "dark": "#6A6A6A",
+      "light": "#868686"
+    },
+    "signal": {
+      "description": "Nothing's red. Fills a dot or a tile, never text.",
+      "dark": "#D71921",
+      "light": "#D71921"
+    },
+    "signalText": {
+      "description": "The same red, with enough contrast to be read.",
+      "dark": "#FF8085",
+      "light": "#B0101A"
+    },
+    "onSignal": {
+      "description": "An icon on a red tile.",
+      "dark": "#FFFFFF",
+      "light": "#FFFFFF"
+    },
+    "filled": {
+      "description": "Background of the main button.",
+      "dark": "#F0F0F0",
+      "light": "#1B1B1B"
+    },
+    "onFilled": {
+      "description": "Text on the main button.",
+      "dark": "#1B1B1B",
+      "light": "#F0F0F0"
+    },
+    "scrim": {
+      "description": "The veil behind a sheet.",
+      "dark": "#00000099",
+      "light": "#00000066"
+    }
+  },
+  "type": {
+    "display": {
+      "description": "The point of a tile, except what is left to spend.",
+      "family": "sans",
+      "size": 56,
+      "line": 60,
+      "weight": 400,
+      "tracking": -1.7
+    },
+    "title": {
+      "description": "The name of the screen, only one.",
+      "family": "sans",
+      "size": 34,
+      "line": 40,
+      "weight": 400,
+      "tracking": -0.9
+    },
+    "heading": {
+      "description": "The name of a group and its total.",
+      "family": "sans",
+      "size": 17,
+      "line": 24,
+      "weight": 500,
+      "tracking": 0
+    },
+    "body": {
+      "description": "Rows, buttons.",
+      "family": "sans",
+      "size": 17,
+      "line": 24,
+      "weight": 400,
+      "tracking": 0
+    },
+    "support": {
+      "description": "Details, legends. Nothing is written smaller.",
+      "family": "sans",
+      "size": 14,
+      "line": 20,
+      "weight": 400,
+      "tracking": 0
+    },
+    "mono": {
+      "description": "The name of a tile, a value that keeps changing.",
+      "family": "mono",
+      "size": 15,
+      "line": 20,
+      "weight": 400,
+      "tracking": 0
+    }
+  },
+  "space": {
+    "edge": {
+      "description": "The margin every screen shares.",
+      "value": 20
+    },
+    "betweenCards": {
+      "description": "Gap between two cards.",
+      "value": 12
+    },
+    "insideCard": {
+      "description": "Padding inside a card.",
+      "value": 20
+    },
+    "touch": {
+      "description": "Smallest touch target.",
+      "value": 48
+    },
+    "rowGap": {
+      "description": "Gap between two rows of a segmented list.",
+      "value": 3
+    }
+  },
+  "radius": {
+    "card": {
+      "description": "A tile, a group of rows.",
+      "value": 24
+    },
+    "inner": {
+      "description": "The inner corners of a segmented list.",
+      "value": 5
+    },
+    "sheet": {
+      "description": "A sheet, the bottom bar.",
+      "value": 32
+    }
+  }
+}

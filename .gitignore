@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+node_modules/
+/sheet.png
+# Signing keys never belong here.
+*.keystore
+*.jks
