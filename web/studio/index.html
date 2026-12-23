@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="diode" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diode Studio</title>
+<meta name="description" content="A dot-matrix editor for logos, Android icons, profile pictures, banners and glyphs. Exports to PNG, SVG and Android vector drawables.">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="../lib/diode.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <h1 class="diode-title">Diode Studio</h1>
+  <p class="diode-support" id="info"></p>
+</header>
+<fieldset class="diode-chips" id="formats" aria-label="Format"></fieldset>
+<main>
+  <section class="board">
+    <div id="grid" tabindex="0" role="application" aria-label="Grid. Arrow keys to move, 1 to 4 to place an ink, 0 to erase."></div>
+    <p class="diode-support" id="problem" role="status"></p>
+    <div class="tools">
+      <fieldset class="diode-chips" id="inks" aria-label="Ink"></fieldset>
+      <div class="moves" id="moves"></div>
+    </div>
+  </section>
+  <aside>
+    <div id="preview" aria-label="Preview"></div>
+    <form id="size" class="pair" hidden>
+      <div class="diode-field"><label for="cols">Columns</label><input id="cols" class="diode-input" type="number" min="1" max="96" inputmode="numeric"></div>
+      <div class="diode-field"><label for="rows">Rows</label><input id="rows" class="diode-input" type="number" min="1" max="96" inputmode="numeric"></div>
+    </form>
+    <form id="writing">
+      <div class="diode-field"><label for="word">Write a word in dots</label><div class="join"><input id="word" class="diode-input" maxlength="20" autocomplete="off" placeholder="Diode"><button class="diode-button">Place</button></div></div>
+      <p class="diode-error" id="word-error" role="status"></p>
+    </form>
+    <div class="diode-field"><label for="name">File name</label><input id="name" class="diode-input" maxlength="40" autocomplete="off"></div>
+    <div class="exports" id="exports"></div>
+    <p class="diode-support" id="done" role="status"></p>
+  </aside>
+</main>
+<dialog class="diode-sheet" id="sheet">
+  <header><span>The drawing as text</span></header>
+  <textarea id="text" rows="14" spellcheck="false" aria-label="The drawing as text"></textarea>
+  <p class="diode-error" id="text-error" role="status"></p>
+  <button type="button" class="diode-button diode-button--primary" id="apply">Open this drawing</button>
+  <button type="button" class="diode-button" id="copy">Copy the text</button>
+</dialog>
+<script type="module" src="studio.js"></script>
+</body>
+</html>

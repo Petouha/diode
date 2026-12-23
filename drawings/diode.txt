@@ -1,0 +1,11 @@
+format: icon
+
+.........
+..w...w..
+..ww..w..
+..www.w..
+wwwwwrwww
+..www.w..
+..ww..w..
+..w...w..
+.........
