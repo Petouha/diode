@@ -1,0 +1,63 @@
+/* The layout of the site. The components all come from lib/. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 88px; scroll-behavior: smooth; }
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p { margin: 0; }
+a:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
+code { font-family: "Geist Mono", ui-monospace, monospace; font-size: .92em; }
+.scroll { overflow-x: auto; scrollbar-width: none; }
+
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 24px; padding: 14px max(20px, calc(50vw - 600px)); background: color-mix(in srgb, var(--diode-page) 78%, transparent); backdrop-filter: blur(24px); }
+.top a { color: var(--diode-text-muted); text-decoration: none; padding: 12px 9px; white-space: nowrap; }
+.top a:hover { color: var(--diode-text); }
+.top .name { color: var(--diode-text); font-size: 1.625rem; letter-spacing: -.03em; padding-inline: 0; }
+.top nav { display: flex; flex: 1; } .top nav a { flex: none; font-size: .9375rem; }
+.small { min-height: 44px; padding: 8px 18px; font: var(--diode-body); font-size: .9375rem; flex: none; }
+
+main > section { max-width: 1240px; margin: auto; padding: 60px 20px; }
+h1 { font: 400 clamp(2.5rem, 4.6vw, 3.75rem)/1.02 Geist, system-ui, sans-serif; letter-spacing: -.045em; text-wrap: balance; }
+h2 { font: 400 clamp(2.25rem, 4vw, 3rem)/1.1 Geist, system-ui, sans-serif; letter-spacing: -.04em; margin-bottom: 28px; }
+h3 { font: var(--diode-heading); }
+.lead { max-width: 64ch; margin: -8px 0 28px; color: var(--diode-text-muted); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; } .even > * { flex: 1; }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; padding-block: 40px 60px !important; }
+.intro { display: grid; gap: 24px; } .intro p { max-width: 44ch; color: var(--diode-text-muted); }
+.left { display: grid; gap: 14px; }
+
+article { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; margin-bottom: 16px; align-items: center; }
+.demo { background: var(--diode-card); border-radius: var(--diode-radius-sheet); padding: clamp(18px, 4vw, 44px); display: grid; gap: 22px; align-content: center; }
+.demo.page { background: none; padding: 0; gap: 12px; } .demo.stack { gap: 14px; }
+.demo.split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } .split .diode-field { grid-column: 1 / -1; } .split diode-dial { max-width: 240px; }
+.demo:not(.page) :is(.diode-row, .diode-segmented) { background: var(--diode-page); }
+.page-chips .diode-chip:not(:has(:checked)) { background: var(--diode-card); }
+.stack-10 { display: grid; gap: 10px; } .stack-24 { display: grid; gap: 24px; }
+.doc { display: grid; gap: 12px; padding-block: 16px; } .doc > p { max-width: 52ch; }
+input[type=range] { width: 100%; height: 44px; accent-color: var(--diode-text); margin: 0; }
+
+.code { background: var(--diode-card); border-radius: 24px; overflow: hidden; }
+.code > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 0; }
+.code .diode-segmented { padding: 0; } .code .diode-segmented label { min-height: 40px; padding: 0 16px; font-size: .9375rem; }
+.code button { appearance: none; border: 0; background: none; color: var(--diode-text-muted); font: var(--diode-support); min-height: 40px; padding: 0 14px; cursor: pointer; border-radius: 20px; } .code button:hover { color: var(--diode-text); }
+pre { margin: 0; padding: 12px 20px 18px; overflow-x: auto; font: .84375rem/1.6 "Geist Mono", ui-monospace, monospace; } pre code { font: inherit; }
+#tiles .code { margin-top: 16px; }
+.notice { margin-top: 48px; }
+
+.voices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 36px; }
+.voices > div { background: var(--diode-card); border-radius: var(--diode-radius-card); padding: 24px; display: grid; gap: 8px; align-content: start; } .voices p { color: var(--diode-text-muted); }
+.voices > div > div:first-child { height: 120px; display: flex; align-items: center; margin-bottom: 8px; }
+#types > div { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px; align-items: baseline; padding-block: 14px; }
+#swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px 12px; } #swatches > div { display: grid; gap: 4px; align-content: start; }
+.pair { display: flex; height: 96px; border-radius: 24px; overflow: hidden; border: 1px solid var(--diode-control); margin-bottom: 6px; } .pair button { appearance: none; border: 0; cursor: pointer; flex: 1; display: flex; align-items: end; padding: 10px 14px; font: .8125rem/1.2 "Geist Mono", monospace; } .pair button:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: -4px; }
+.phone { width: min(100%, 404px); height: 850px; margin-inline: auto; border-radius: 56px; overflow: hidden; border: 10px solid var(--diode-control); background: var(--diode-page); } .phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+.whole { align-items: start; }
+#rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 36px 48px; } #rules div { display: grid; gap: 6px; align-content: start; } #rules p { color: var(--diode-text-muted); max-width: 48ch; }
+
+@media (min-width: 901px) { .diode-tiles.wide { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .hero, article { grid-template-columns: minmax(0, 1fr); gap: 20px; } .hero { gap: 36px; padding-block: 28px 40px !important; } article { margin-bottom: 40px; }
+  .voices { grid-template-columns: minmax(0, 1fr); } .voices > div > div:first-child { height: 76px; } #types > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .top { flex-wrap: wrap; gap: 0 12px; padding-block: 8px; } .top .name { flex: 1; } .top nav { order: 3; flex: 1 0 100%; margin-inline: -9px; } html { scroll-padding-top: 120px; }
+}
+@media (max-width: 480px) { .demo.split { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

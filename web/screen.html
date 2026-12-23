@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" class="diode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>December</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="lib/fonts.css">
+<link rel="stylesheet" href="lib/diode.css">
+<style>
+  html { scrollbar-width: none; }
+  body { margin: 0; }
+  main { display: grid; gap: 12px; max-width: 480px; margin: auto; padding: 52px 14px 116px; }
+  h1 { padding: 0 6px 10px; }
+  .left { display: grid; gap: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="diode-title">December</h1>
+  <div class="diode-tiles">
+    <section class="diode-tile diode-tile--banner diode-tile--now" id="budget">
+      <div class="left"><diode-dots large id="left"></diode-dots><p class="diode-body" id="left-label"></p></div>
+      <diode-grid id="grid" total="240000"></diode-grid>
+      <ul class="diode-legend" id="legend"><li><i></i>Free</li><li><i data-tone="reserved"></i>Reserved</li><li><i data-tone="latest"></i>Last added</li><li><i data-tone="spent"></i>Spent</li></ul>
+    </section>
+    <div class="diode-tile diode-tile--dial"><diode-dial day="22" days="31" text="Dec" label="December 22"></diode-dial></div>
+    <button type="button" class="diode-tile diode-tile--square" data-line="Savings"><diode-dots text="Savings"></diode-dots><span><span class="diode-title" id="saved"></span><br><span class="diode-support" id="saved-note"></span></span></button>
+  </div>
+  <div id="groups" style="display:contents"></div>
+</main>
+
+<div class="diode-bar">
+  <nav class="diode-glass" aria-label="Navigation"><button type="button" class="diode-icon-button" aria-label="The month" aria-current="page"><diode-icon name="home"></diode-icon></button><button type="button" class="diode-icon-button" aria-label="Back to top" id="top"><diode-icon name="arrow-up"></diode-icon></button></nav>
+  <button type="button" class="diode-icon-button" aria-label="Add an expense" id="add"><diode-icon name="plus"></diode-icon></button>
+</div>
+<div class="diode-undo diode-glass" role="status" id="undo" hidden><span></span><button type="button">Undo</button></div>
+
+<dialog class="diode-sheet" id="sheet" aria-labelledby="sheet-title">
+  <header><span id="sheet-title">Add an expense</span><button type="button" class="diode-icon-button" aria-label="Close" id="close"><diode-icon name="close"></diode-icon></button></header>
+  <p class="diode-display" id="typed" role="status"></p>
+  <fieldset class="diode-chips" id="lines" aria-label="Row"></fieldset>
+  <diode-keypad id="keypad"></diode-keypad>
+  <button type="button" class="diode-button diode-button--primary" id="confirm">Add</button>
+  <button type="button" class="diode-button diode-button--danger" id="remove"></button>
+</dialog>
+
+<script type="module">
+import { closeOnBackdrop, digits, format, parse, withSymbol } from "./lib/diode.js";
+
+const $ = (id) => document.getElementById(id);
+const TOTAL = 240000;
+const SAVED_BEFORE = 136000;
+const GROUPS = [["Bills", 120000, ["Rent", "Transit pass", "Phone plan"]], ["Daily life", 0, ["Groceries", "Eating out"]]];
+let lines = { Rent: 85000, "Transit pass": 6500, "Phone plan": 2000, Groceries: 16240, "Eating out": 4100, Savings: 18000 };
+let latest = 1875;
+let target = "Groceries";
+let before = null;
+
+function draw() {
+  const spent = Object.values(lines).reduce((sum, amount) => sum + amount, 0);
+  const total = (names) => names.reduce((sum, name) => sum + (lines[name] ?? 0), 0);
+  const reserved = GROUPS.reduce((sum, [, limit, names]) => sum + Math.max(0, limit && limit - total(names)), 0);
+  const left = TOTAL - spent - reserved;
+  const over = left < 0;
+  $("left").text = digits(Math.abs(left));
+  $("left").classList.toggle("diode-over", over);
+  $("left-label").textContent = (over ? "over the budget of " : "left out of ") + format(TOTAL);
+  $("budget").classList.toggle("diode-tile--now", !over);
+  $("legend").hidden = over;
+  $("legend").style.display = over ? "none" : "";
+  Object.assign($("grid"), { spent: spent - latest, latest, reserved });
+  $("saved").textContent = format(SAVED_BEFORE + lines.Savings);
+  $("saved-note").textContent = `+ ${format(lines.Savings)} this month`;
+  $("groups").innerHTML = GROUPS.map(([name, limit, names]) => {
+    const used = total(names);
+    const rest = limit - used;
+    const meter = !limit ? "" : `<diode-meter used="${used}" limit="${limit}"></diode-meter>${rest >= 0
+      ? `<p class="diode-support">${format(rest)} left of ${format(limit)}</p>`
+      : `<p class="diode-error">${format(-rest)} over the ${format(limit)} limit</p>`}`;
+    const rows = names.filter((n) => n in lines).map((n) => `<button type="button" class="diode-row" data-line="${n}"><span>${n}</span><b>${format(lines[n])}</b></button>`).join("");
+    return `<section class="diode-list"><div class="diode-group"><div><span>${name}</span><span>${format(used)}</span></div>${meter}</div>${rows}</section>`;
+  }).join("");
+  $("undo").hidden = !before;
+  if (before) $("undo").firstElementChild.textContent = before.text;
+}
+
+function drawSheet() {
+  const value = $("keypad").value;
+  $("typed").textContent = withSymbol(value || "0");
+  $("confirm").disabled = !(parse(value) > 0);
+  $("remove").textContent = `Remove ${target} from December`;
+  $("remove").style.display = target === "Savings" ? "none" : "";
+}
+
+function open(line) {
+  target = line in lines ? line : Object.keys(lines)[0];
+  before = null;
+  $("keypad").value = "";
+  $("lines").innerHTML = Object.keys(lines).map((n) => `<label class="diode-chip"><input type="radio" name="line" value="${n}" ${n === target ? "checked" : ""}>${n}</label>`).join("");
+  draw();
+  drawSheet();
+  $("sheet").showModal();
+}
+
+closeOnBackdrop($("sheet"));
+$("add").addEventListener("click", () => open("Groceries"));
+$("close").addEventListener("click", () => $("sheet").close());
+$("top").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+$("keypad").addEventListener("input", drawSheet);
+$("lines").addEventListener("change", (event) => { target = event.target.value; drawSheet(); });
+document.querySelector("main").addEventListener("click", (event) => {
+  const line = event.target.closest("[data-line]");
+  if (line) open(line.dataset.line);
+});
+$("confirm").addEventListener("click", () => {
+  latest = parse($("keypad").value);
+  lines = { ...lines, [target]: (lines[target] ?? 0) + latest };
+  $("sheet").close();
+  draw();
+});
+$("remove").addEventListener("click", () => {
+  before = { lines, latest, text: `${target} removed from December` };
+  lines = { ...lines };
+  delete lines[target];
+  latest = 0;
+  $("sheet").close();
+  draw();
+});
+$("undo").querySelector("button").addEventListener("click", () => {
+  ({ lines, latest } = before);
+  before = null;
+  draw();
+});
+// The site that shows this screen in a frame passes its theme on.
+addEventListener("message", ({ data }) => {
+  if (data?.theme === "light" || data?.theme === "dark") document.documentElement.dataset.theme = data.theme;
+});
+draw();
+parent !== window && parent.postMessage("ready", "*");
+</script>
+</body>
+</html>
