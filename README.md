@@ -5,6 +5,8 @@
 A dot-matrix design system for Android (Compose) and the web, inspired by Nothing OS. For any app that
 shows something you can count: a charge, a duration, a track, a budget.
 
+**[See it live](https://petouha.github.io/diode/)**, and draw your own dots in [Diode Studio](https://petouha.github.io/diode/studio/).
+
 **Diode is an independent project. It is not made, endorsed or approved by Nothing Technology.**
 
 <p align="center"><img src="docs/images/screens.png" alt="Four screens made with Diode: a battery, a focus timer, a music player and a budget"></p>
@@ -24,7 +26,7 @@ When to use a dot, a color or a surface, and why: [docs/design-system.md](docs/d
 ## On the web
 
 ```bash
-npm install github:Petouha/diode-public
+npm install github:Petouha/diode
 ```
 
 ```js

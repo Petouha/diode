@@ -137,7 +137,7 @@ choose($("#uses :checked").value);
 // ---- code samples ----
 const CODE = {
   install: {
-    Web: `npm install github:Petouha/diode-public
+    Web: `npm install github:Petouha/diode
 
 import "@petouha/diode/fonts.css";
 import "@petouha/diode/diode.css";
