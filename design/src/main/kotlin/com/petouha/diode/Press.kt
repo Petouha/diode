@@ -13,9 +13,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-/** Under a finger, the control shrinks a little. With a keyboard, an outline shows where you are. */
+/**
+ * Under a finger, the control shrinks a little. With a keyboard, an outline shows where you are.
+ * For controls you write yourself: give it the same [source] as the click.
+ */
 @Composable
-internal fun Modifier.pressFeedback(source: MutableInteractionSource, shape: Shape): Modifier {
+fun Modifier.pressFeedback(source: MutableInteractionSource, shape: Shape): Modifier {
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, tween(140), label = "press")

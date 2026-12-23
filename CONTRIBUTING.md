@@ -9,7 +9,7 @@ disagrees with it, one of the two needs fixing.
 npm test                              # web library and studio, Node 22 or later
 python3 tokens/generate.py --check    # generated files match the tokens
 node scripts/draw.mjs check drawings/*.txt
-./gradlew :design:testDebugUnitTest   # Android library, needs JDK 21 and the Android SDK
+./gradlew :design:testDebugUnitTest :money:testDebugUnitTest   # needs JDK 21 and the Android SDK
 ```
 
 To see the result, open the site (`python3 -m http.server -d web`) or install the catalogue
@@ -26,7 +26,8 @@ match the source. The tests also check contrast in both themes.
 
 ## Add a component
 
-1. Make sure a real screen needs it. If not, it can wait.
+1. Make sure a real screen needs it, and that a second kind of app could use it. Name it after what it
+   looks like or does, not after what your app puts in it: `Dial`, not `MonthDial`.
 2. Write it in `design/` for Android, in `web/lib/` for the web, or both. No color outside the
    tokens, and no text the app cannot replace.
 3. Show it in the catalogue or on the site.

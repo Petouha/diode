@@ -1,37 +1,138 @@
-import { digits, format, withSymbol } from "./lib/diode.js";
+import "./lib/diode.js";
+import { digits, format, withSymbol } from "./lib/money.js";
 import { tokens } from "./lib/tokens.js";
+import { clock } from "./screens/screen.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// ---- budget at the top of the page ----
-const TOTAL = 240000;
-const RESERVED = 26500;
-const START = { spent: 129965, latest: 1875 };
-let budget = { ...START };
+// ---- one panel at the top of the page, four uses ----
+// Each use only says what the parts show: the panel itself never changes.
+const USES = {
+  battery: {
+    start: { charge: 37, lastHour: 4 },
+    actions: [
+      ["Use 5%", (s) => ({ charge: Math.max(0, s.charge - 5), lastHour: Math.min(5, s.charge) })],
+      ["Charge 20%", (s) => ({ charge: Math.min(100, s.charge + 20), lastHour: 0 })],
+    ],
+    show({ charge, lastHour }) {
+      const hours = Math.round(charge / 4);
+      return {
+        figure: `${charge}%`,
+        note: charge ? `about ${hours} hours left` : "time to charge",
+        grid: { total: 100, unlit: 100 - charge - lastHour, signal: lastHour },
+        legend: [["", "Left"], ["signal", "Last hour"], ["unlit", "Used"]],
+        dial: { value: 25 - hours, total: 25, figure: String(hours), text: "hrs", label: `${hours} hours left` },
+        tile: ["Screen", "3 h 12", "since the last charge"],
+      };
+    },
+  },
+  timer: {
+    start: { elapsed: 575 },
+    run: "Start",
+    ticks: ({ elapsed }) => (elapsed < 1500 ? { elapsed: elapsed + 1 } : null),
+    actions: [["Skip a minute", ({ elapsed }) => ({ elapsed: Math.min(1500, elapsed + 60) })]],
+    show({ elapsed }) {
+      const left = 1500 - elapsed;
+      return {
+        figure: clock(left),
+        note: "left out of 25 minutes",
+        grid: { total: 1500, unlit: elapsed, signal: left ? 1 : 0 },
+        legend: [["", "Left"], ["signal", "Now"], ["unlit", "Gone"]],
+        dial: { value: elapsed % 60, total: 60, figure: String(left % 60), text: "sec", label: `${left % 60} seconds` },
+        tile: ["Next", "5 min", "Break"],
+      };
+    },
+  },
+  player: {
+    start: { position: 108 },
+    run: "Play",
+    ticks: ({ position }) => (position < 192 ? { position: position + 1 } : null),
+    actions: [["Skip 10 seconds", ({ position }) => ({ position: Math.min(192, position + 10) })]],
+    show({ position }) {
+      return {
+        figure: clock(position),
+        note: "Low Tide, out of 3:12",
+        grid: { total: 192, unlit: 192 - position, signal: Math.min(1, position) },
+        legend: [["", "Played"], ["signal", "Now"], ["unlit", "Left"]],
+        dial: { value: 4, total: 11, text: "of 11", label: "Track 4 of 11" },
+        tile: ["Volume", "60%", "Headphones"],
+      };
+    },
+  },
+  budget: {
+    start: { spent: 129965, latest: 1875 },
+    actions: [["Coffee", 340], ["Groceries", 2760], ["Dinner", 5200]].map(([name, cents]) => [
+      `${name}, ${format(cents)}`,
+      ({ spent, latest }) => ({ spent: spent + latest, latest: cents }),
+    ]),
+    show({ spent, latest }) {
+      const left = 240000 - 26500 - spent - latest;
+      const over = left < 0;
+      return {
+        figure: digits(Math.abs(left)),
+        note: `${over ? "over the budget of" : "left out of"} ${format(240000)}`,
+        grid: { total: 240000, unlit: spent, signal: latest, dim: 26500 },
+        legend: [["", "Free"], ["dim", "Reserved"], ["signal", "Last added"], ["unlit", "Spent"]],
+        dial: { value: 22, total: 31, text: "Dec", label: "December 22" },
+        tile: ["Savings", "$1,540", "+ $180 this month"],
+        over,
+      };
+    },
+  },
+};
+let use = USES.battery;
+let state = use.start;
+let ticking = 0;
 
-function drawBudget() {
-  const left = TOTAL - RESERVED - budget.spent - budget.latest;
-  const over = left < 0;
-  $("#left").text = digits(Math.abs(left));
-  $("#left").classList.toggle("diode-over", over);
-  $("#left-label").textContent = (over ? "over the budget of " : "left out of ") + format(TOTAL);
-  $("#budget").classList.toggle("diode-tile--now", !over);
+function drawUse() {
+  const { figure, note, grid, legend, dial, tile, over = false } = use.show(state);
+  $("#figure").text = figure;
+  $("#figure").classList.toggle("diode-over", over);
+  $("#note").textContent = note;
+  $("#banner").classList.toggle("diode-tile--now", ticking > 0);
+  Object.assign($("#grid"), { dim: 0, label: `${figure} ${note}`, ...grid });
   $("#legend").style.display = over ? "none" : "";
-  Object.assign($("#grid"), budget);
+  $("#legend").innerHTML = legend.map(([tone, name]) => `<li><i data-tone="${tone}"></i>${name}</li>`).join("");
+  Object.assign($("#hero-dial"), { figure: null, ...dial });
+  [$("#tile-label").text, $("#tile-value").textContent, $("#tile-note").textContent] = tile;
 }
-$("#quick").innerHTML =
-  [["Coffee", 340], ["Groceries", 2760], ["Dinner", 5200]]
-    .map(([name, cents]) => `<button type="button" class="diode-button" data-cents="${cents}">${name}, ${format(cents)}</button>`)
-    .join("") + '<button type="button" class="diode-button diode-button--quiet" data-reset>Start over</button>';
-$("#quick").addEventListener("click", ({ target }) => {
-  const button = target.closest("button");
-  if (!button) return;
-  budget = "reset" in button.dataset ? { ...START } : { spent: budget.spent + budget.latest, latest: Number(button.dataset.cents) };
-  drawBudget();
+
+function run(on) {
+  clearInterval(ticking);
+  ticking = on
+    ? setInterval(() => {
+        const next = use.ticks(state);
+        if (!next) return run(false);
+        state = next;
+        drawUse();
+      }, 1000)
+    : 0;
+  const button = $("[data-run]");
+  if (button) button.textContent = ticking ? "Pause" : use.run;
+  drawUse();
+}
+
+function choose(name) {
+  use = USES[name];
+  state = use.start;
+  $("#actions").innerHTML =
+    (use.ticks ? '<button type="button" class="diode-button" data-run></button>' : "") +
+    use.actions.map(([label], i) => `<button type="button" class="diode-button" data-action="${i}">${label}</button>`).join("") +
+    '<button type="button" class="diode-button diode-button--quiet" data-reset>Start over</button>';
+  run(false);
+}
+$("#uses").addEventListener("change", ({ target }) => choose(target.value));
+$("#actions").addEventListener("click", ({ target }) => {
+  const { dataset } = target.closest("button") ?? {};
+  if (!dataset) return;
+  if ("run" in dataset) return run(!ticking);
+  state = "reset" in dataset ? use.start : use.actions[dataset.action][1](state);
+  drawUse();
 });
-drawBudget();
+// The browser may have kept another choice from the last visit.
+choose($("#uses :checked").value);
 
 // ---- code samples ----
 const CODE = {
@@ -61,23 +162,23 @@ implementation(project(":design"))`,
   tiles: {
     Web: `<div class="diode-tiles">
   <div class="diode-tile diode-tile--square diode-tile--now">
-    <diode-dots text="Today"></diode-dots>
+    <diode-dots text="Outside"></diode-dots>
     <div>
-      <p class="diode-title">$18.75</p>
-      <p class="diode-support">Groceries</p>
+      <p class="diode-title">18°</p>
+      <p class="diode-support">Light rain</p>
     </div>
   </div>
   <div class="diode-tile diode-tile--dial">
-    <diode-dial day="22" days="31" text="Dec"></diode-dial>
+    <diode-dial value="22" total="31" text="Dec"></diode-dial>
   </div>
   <button class="diode-tile diode-tile--round diode-tile--primary" aria-label="Add">
     <diode-icon name="plus"></diode-icon>
   </button>
 </div>`,
     Android: `TileGrid {
-  FigureTile("Today", "$18.75", "Groceries", now = true)
+  FigureTile("Outside", "18°", "Light rain", now = true)
   Tile(TileSpan.Square, shape = DiodeShapes.round) {
-    MonthDial(22, 31, "Dec", "December 22")
+    Dial(22, 31, "Dec", "December 22")
   }
   RoundTile(DiodeGlyph.Plus, "Add", RoundTone.Filled, onClick)
 }`,
@@ -85,32 +186,34 @@ implementation(project(":design"))`,
   lists: {
     Web: `<section class="diode-list">
   <div class="diode-group">
-    <div><span>Bills</span><span>$935</span></div>
-    <diode-meter used="93500" limit="120000"></diode-meter>
-    <p class="diode-support">$265 left of $1,200</p>
+    <div><span>Photos</span><span>48 GB</span></div>
+    <diode-meter progress="0.75"></diode-meter>
+    <p class="diode-support">16 GB left of 64 GB</p>
   </div>
   <button class="diode-row">
-    <span>Rent</span><b>$850</b>
+    <span>Holidays</span><b>31 GB</b>
   </button>
 </section>`,
     Android: `DiodeCard {
-  GroupHeader("Bills", used = 935_00,
-    limit = 1_200_00, onClick = onOpen)
-  LineRow("Rent", 850_00, onOpen)
-  LineRow("Gifts", null, onOpen)
+  GroupHeader("Photos", "48 GB",
+    note = "16 GB left of 64 GB",
+    progress = 0.75f, onClick = onOpen)
+  ValueRow("Holidays", "31 GB", onClick = onOpen)
+  ValueRow("Shared with me", "Not counted yet",
+    muted = true, onClick = onOpen)
 }`,
   },
   buttons: {
     Web: `<button class="diode-button diode-button--primary">
-  Add an expense
+  Start the timer
 </button>
-<button class="diode-button">New group</button>
+<button class="diode-button">New alarm</button>
 <button class="diode-button diode-button--danger">
   Remove
 </button>`,
-    Android: `DiodeButton("Add an expense", onClick,
+    Android: `DiodeButton("Start the timer", onClick,
   emphasis = Emphasis.Primary)
-DiodeButton("New group", onClick)
+DiodeButton("New alarm", onClick)
 DiodeDangerButton("Remove", onClick)`,
   },
   choices: {
@@ -120,61 +223,80 @@ DiodeDangerButton("Remove", onClick)`,
 </fieldset>
 
 <label class="diode-row">
-  <span>Repeats every month</span>
+  <span>Repeat on weekdays</span>
   <input type="checkbox" role="switch"
     class="diode-switch">
 </label>`,
     Android: `SegmentedControl(listOf("Week", "Month"),
   selected, onSelect)
 RoundChoice(options, selected, onSelect)
-DiodeSwitchRow("Repeats every month", on, onChange)`,
+DiodeSwitchRow("Repeat on weekdays", on, onChange)`,
   },
   keypad: {
-    Web: `<diode-keypad value="42.5"></diode-keypad>
+    Web: `import "@petouha/diode/money.css";
+import "@petouha/diode/money";
+
+<diode-keypad value="42.5"></diode-keypad>
 
 keypad.addEventListener("input", (event) => {
   const { value, cents } = event.detail;
 });`,
-    Android: `AmountKeypad(
+    Android: `// implementation(project(":money"))
+import com.petouha.diode.money.*
+
+AmountKeypad(
   onKey = { typed = typeAmount(typed, it) },
   onClear = { typed = "" },
 )`,
   },
   inputs: {
     Web: `<div class="diode-field">
-  <label for="name">Group name</label>
+  <label for="name">Alarm name</label>
   <input id="name" class="diode-input"
     aria-invalid="true">
-  <p class="diode-error">Give the group a name.</p>
+  <p class="diode-error">Give the alarm a name.</p>
 </div>
 
 <label class="diode-chip">
-  <input type="radio" name="line">Groceries
+  <input type="radio" name="room">Bedroom
 </label>`,
-    Android: `DiodeTextField("Group name", name, onChange,
-  error = "Give the group a name.")
-DiodeChip("Groceries", selected, onClick)
-DiodeCheckRow("Rent", checked, onChange)`,
+    Android: `DiodeTextField("Alarm name", name, onChange,
+  error = "Give the alarm a name.")
+DiodeChip("Bedroom", selected, onClick)
+DiodeCheckRow("Passport", checked, onChange)`,
   },
   grid: {
-    Web: `<!-- amounts in cents -->
-<diode-grid total="240000" spent="129965"
-  latest="1875" reserved="26500"></diode-grid>`,
+    Web: `<!-- any unit, as long as it is the same -->
+<diode-grid total="128" unlit="71" signal="3" dim="14"
+  label="40 GB free out of 128"></diode-grid>
+
+<ul class="diode-legend">
+  <li><i></i>Free</li>
+  <li><i data-tone="dim"></i>System</li>
+  <li><i data-tone="signal"></i>Downloading</li>
+  <li><i data-tone="unlit"></i>Used</li>
+</ul>`,
     Android: `DotGrid(
   parts = listOf(
-    DotPart(DotTone.Spent, 1_299_65),
-    DotPart(DotTone.Latest, 18_75),
-    DotPart(DotTone.Reserved, 265_00),
+    DotPart(DotTone.Unlit, 71),
+    DotPart(DotTone.Signal, 3),
+    DotPart(DotTone.Dim, 14),
   ),
-  total = 2_400_00,
-  description = "$1,318.40 spent",
-)`,
+  total = 128,
+  description = "40 GB free out of 128",
+)
+DotLegend(listOf(
+  DotTone.Lit to "Free",
+  DotTone.Dim to "System",
+  DotTone.Signal to "Downloading",
+  DotTone.Unlit to "Used",
+))`,
   },
   dial: {
-    Web: `<diode-dial day="22" days="31" text="Dec"></diode-dial>
-<diode-meter used="93500" limit="120000"></diode-meter>`,
-    Android: `MonthDial(22, 31, "Dec", "December 22")
-SegmentMeter(used = 935_00, limit = 1_200_00)`,
+    Web: `<diode-dial value="35" total="60" text="sec"></diode-dial>
+<diode-meter progress="0.75"></diode-meter>`,
+    Android: `Dial(35, 60, "sec", "35 seconds")
+SegmentMeter(progress = 0.75f)`,
   },
 };
 
@@ -205,24 +327,37 @@ showCode("Web");
 
 // ---- demos ----
 $("#pad").addEventListener("input", (event) => { $("#pad-text").textContent = withSymbol(event.detail.value || "0"); });
-$("#pause").addEventListener("click", ({ currentTarget }) => {
+$("#silent").addEventListener("click", ({ currentTarget }) => {
   const on = currentTarget.classList.toggle("diode-tile--signal");
   currentTarget.setAttribute("aria-pressed", on);
 });
-$("#group").addEventListener("input", ({ target }) => {
+$("#alarm").addEventListener("input", ({ target }) => {
   const missing = !target.value.trim();
   target.setAttribute("aria-invalid", missing);
-  $("#group-error").hidden = !missing;
+  $("#alarm-error").hidden = !missing;
 });
-$("#day").addEventListener("input", ({ target }) => { $("#dial").day = target.value; });
+$("#step").addEventListener("input", ({ target }) => { $("#dial").value = target.value; });
 function drawRange() {
-  const cents = Number($("#spent").value) * 100;
-  $("#range-grid").spent = cents;
-  $("#range-text").textContent =
-    cents > TOTAL ? `${format(cents - TOTAL)} over` : `${format(cents)} spent, ${format(TOTAL - cents)} free`;
+  const used = Number($("#used").value);
+  $("#range-text").textContent = used > 128 ? `${used - 128} GB too many` : `${used} GB used, ${128 - used} GB free`;
+  Object.assign($("#range-grid"), { unlit: used, label: $("#range-text").textContent });
 }
-$("#spent").addEventListener("input", drawRange);
+$("#used").addEventListener("input", drawRange);
 drawRange();
+
+const SCREENS = {
+  battery: "Turn on the power saver: the dial and the text follow. There is no main action here, so no red button.",
+  timer: "Start it: a dot goes out every 15 seconds, and the dial counts them one by one.",
+  player: "The same grid, read the other way round: here, the lit dots are what has already played.",
+  budget: "Add an expense, open a row to remove it, then undo. The sheet is the browser's own <dialog>.",
+};
+function showScreen(name) {
+  if (!$("#screen").src.endsWith(`${name}.html`)) $("#screen").src = `screens/${name}.html`;
+  $("#screen").title = `${name} screen you can use`;
+  $("#screen-text").textContent = SCREENS[name];
+}
+$("#screens").addEventListener("change", ({ target }) => showScreen(target.value));
+showScreen($("#screens :checked").value);
 
 // ---- tokens ----
 const luminance = (hex) =>
@@ -249,16 +384,16 @@ $("#swatches").addEventListener("click", async ({ target }) => {
     $("#copied").textContent = `The browser refused to copy: ${hex}`;
   }
 });
-const SAMPLE = { display: "$1,540", title: "December", heading: "Daily life", body: "Add an expense", support: "$265 left of $1,200", mono: "Add an expense" };
+const SAMPLE = { display: "18°", title: "Battery", heading: "Photos", body: "Power saver", support: "16 GB left of 64 GB", mono: "New alarm" };
 $("#types").innerHTML = Object.entries(tokens.type)
   .map(([name, t]) => `<div><p class="diode-${name}">${SAMPLE[name]}</p><p class="diode-support">${name}, ${t.size}/${t.line}, weight ${t.weight}. ${escape(t.description)}</p></div>`)
   .join("");
 
 $("#rules").innerHTML = [
-  ["Two voices, two roles", "Geist to read. Dots for what is left to spend, and for small labels."],
-  ["Only one large figure in dots", "What is left to spend. Elsewhere, dots stay small and never make a sentence."],
+  ["Two voices, two roles", "Geist to read. Dots for the figure of the screen, and for small labels."],
+  ["Only one large figure in dots", "The one the screen exists for. Elsewhere, dots stay small and never make a sentence."],
   ["One tile, one idea", "If it shows two, it is two tiles."],
-  ["Red means “now”", "Today, the last expense, going over, a mode that is on, and the floating +."],
+  ["Red means “now”", "The current moment, the latest change, going over, a mode that is on, and the floating button."],
   ["One filled button per context", "The screen or the sheet. A tile is not a context."],
   ["Hierarchy comes from grays", "100%, then 60%. Not from bold, not from color."],
   ["No lines, no shadows", "Gaps separate rows, tone separates layers."],

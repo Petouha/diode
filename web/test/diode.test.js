@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
-import { allocateDots, digits, format, iconNames, parse, setMoneyStyle, typeAmount } from "../lib/diode.js";
+import { allocateDots, iconNames } from "../lib/diode.js";
+import { digits, format, parse, setMoneyStyle, typeAmount } from "../lib/money.js";
 import { dotGlyphs, tokens } from "../lib/tokens.js";
 
 const NBSP = "\u00a0";
@@ -73,26 +74,34 @@ test("a dot that separates thousands is not a decimal separator", () => {
   assert.equal(parse("23.50"), null);
 });
 
-test("one dot is one percent of the budget", () => {
-  assert.deepEqual(count([["spent", 101000], ["latest", 2000], ["reserved", 30000]], 200000), { spent: 51, latest: 1, reserved: 15, free: 33 });
+test("one dot is one percent of the total", () => {
+  assert.deepEqual(count([["unlit", 1010], ["signal", 20], ["dim", 300]], 2000), { unlit: 51, signal: 1, dim: 15, lit: 33 });
 });
 
-test("a small expense always gets its dot, going over lights everything", () => {
-  assert.equal(count([["spent", 50000], ["latest", 100]], 200000).latest, 1);
-  assert.deepEqual(count([["spent", 200001]], 200000), { over: 100 });
+test("a small part always gets its dot, going over turns everything red", () => {
+  assert.equal(count([["unlit", 500], ["signal", 1]], 2000).signal, 1);
+  assert.deepEqual(count([["unlit", 2001]], 2000), { signal: 100 });
 });
 
 test("every displayed amount has its dot characters", () => {
   for (const char of digits(-123456789)) assert.ok(dotGlyphs[char], char);
 });
 
-test("no hardcoded color in the style sheet", () => {
-  const css = readFileSync(new URL("../lib/diode.css", import.meta.url), "utf8");
+const sheets = () => ["diode.css", "money.css"].map((name) => readFileSync(new URL(`../lib/${name}`, import.meta.url), "utf8")).join("\n");
+
+test("nothing depends on money", () => {
+  for (const name of ["diode.js", "element.js", "diode.css", "diode.d.ts"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../lib/${name}`, import.meta.url), "utf8"), /money|keypad/i, name);
+  }
+});
+
+test("no hardcoded color in the style sheets", () => {
+  const css = sheets();
   assert.deepEqual(css.match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(|\b(?:white|black)\b(?!-)/gi), null);
 });
 
 test("every token in use exists", () => {
-  const css = readFileSync(new URL("../lib/diode.css", import.meta.url), "utf8");
+  const css = sheets();
   const declared = readFileSync(new URL("../lib/tokens.css", import.meta.url), "utf8");
   for (const name of new Set(css.match(/--diode-[\w-]+/g))) assert.ok(declared.includes(`${name}:`), name);
   assert.ok(Object.keys(tokens.color).length > 10);

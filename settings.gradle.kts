@@ -15,4 +15,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "diode"
 include(":design")
+include(":money")
 include(":catalogue")

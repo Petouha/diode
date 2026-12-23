@@ -1,11 +1,9 @@
 package com.petouha.diode.catalogue
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -15,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.petouha.diode.*
+import com.petouha.diode.money.*
 
 private const val BUDGET = 2_400_00L
 private const val SAVED_BEFORE = 1_360_00L
@@ -26,9 +25,22 @@ private val groups = listOf(
     DemoGroup("Daily life", 0, listOf("Groceries", "Eating out")),
 )
 
-/** Made-up data, kept in memory. */
+val budgetLegend = listOf(
+    DotTone.Lit to "Free",
+    DotTone.Dim to "Reserved",
+    DotTone.Signal to "Last added",
+    DotTone.Unlit to "Spent",
+)
+
+private fun limitNote(used: Long, limit: Long) = when {
+    limit == 0L -> ""
+    used <= limit -> "${Money.format(limit - used)} left of ${Money.format(limit)}"
+    else -> "${Money.format(used - limit)} over the ${Money.format(limit)} limit"
+}
+
+/** The only screen that uses the money module. Made-up data, kept in memory. */
 @Composable
-fun MonthPage(startWithSheet: Boolean = false) {
+fun BudgetPage(startWithSheet: Boolean = false) {
     var amounts by remember {
         mutableStateOf(
             mapOf(
@@ -54,7 +66,7 @@ fun MonthPage(startWithSheet: Boolean = false) {
             FloatingBar(
                 listOf(
                     BarItem(DiodeGlyph.Home, "The month", current = true) {},
-                    BarItem(DiodeGlyph.ChevronRight, "Prepare January") {},
+                    BarItem(DiodeGlyph.Settings, "Settings") {},
                 ),
                 DiodeGlyph.Plus,
                 "Add an expense",
@@ -70,34 +82,30 @@ fun MonthPage(startWithSheet: Boolean = false) {
             }
         },
     ) {
-        DiodeText("December", Diode.type.title, Modifier.padding(top = 20.dp, bottom = 4.dp))
+        ScreenTitle("December")
         TileGrid {
-            Tile(TileSpan.Banner, now = !over) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        DotText(
-                            Money.digits(if (over) -left else left),
-                            maxPitch = 9.dp,
-                            color = if (over) Diode.colors.signalText else Diode.colors.text,
-                            spokenText = Money.format(if (over) -left else left),
-                        )
-                        DiodeText((if (over) "over the budget of " else "left out of ") + Money.format(BUDGET))
-                    }
-                    DotGrid(
-                        listOf(DotPart(DotTone.Spent, spent - latest), DotPart(DotTone.Latest, latest), DotPart(DotTone.Reserved, reserved)),
-                        BUDGET,
-                        "${Money.format(spent)} spent, ${Money.format(reserved)} reserved",
-                    )
-                    if (!over) DotLegend(monthLegend)
-                }
-            }
-            Tile(TileSpan.Square, shape = DiodeShapes.round) { MonthDial(22, 31, "Dec", "December 22") }
+            FigureBanner(
+                figure = Money.digits(if (over) -left else left),
+                spokenFigure = Money.format(if (over) -left else left),
+                note = (if (over) "over the budget of " else "left out of ") + Money.format(BUDGET),
+                parts = listOf(DotPart(DotTone.Unlit, spent - latest), DotPart(DotTone.Signal, latest), DotPart(DotTone.Dim, reserved)),
+                total = BUDGET,
+                description = "${Money.format(spent)} spent, ${Money.format(reserved)} reserved",
+                legend = budgetLegend,
+                now = !over,
+                over = over,
+            )
+            Tile(TileSpan.Square, shape = DiodeShapes.round) { Dial(22, 31, "Dec", "December 22") }
             FigureTile("Savings", Money.format(SAVED_BEFORE + saved), "+ ${Money.format(saved)} this month") { open("Savings") }
         }
         groups.forEach { g ->
             DiodeCard {
-                GroupHeader(g.name, g.lines.sumOf { amounts[it] ?: 0L }, g.limit) {}
-                g.lines.forEach { line -> LineRow(line, amounts[line]) { open(line) } }
+                val used = g.lines.sumOf { amounts[it] ?: 0L }
+                GroupHeader(g.name, Money.format(used), limitNote(used, g.limit), if (g.limit == 0L) null else used.toFloat() / g.limit) {}
+                g.lines.forEach { line ->
+                    val amount = amounts[line]
+                    ValueRow(line, amount?.let(Money::format) ?: "To fill in", muted = amount == null) { open(line) }
+                }
                 AddRow("Add a row") {}
             }
         }
@@ -123,35 +131,4 @@ private fun AddExpense(
     }
     AmountKeypad(onKey, onClear)
     DiodeButton("Add", { onAdd(cents) }, Modifier.fillMaxWidth(), Emphasis.Primary, enabled = cents > 0)
-}
-
-@Composable
-fun NewMonthPage(onStart: () -> Unit) {
-    var off by remember { mutableStateOf(setOf("Transit pass")) }
-    DiodeScaffold(
-        bottomBar = {
-            DiodeBottomBar { DiodeButton("Start January", onStart, Modifier.fillMaxWidth(), Emphasis.Primary) }
-        },
-    ) {
-        DiodeText("January", Diode.type.title)
-        DiodeText("Starting amount", color = Diode.colors.textMuted)
-        DiodeText(Money.format(BUDGET), Diode.type.display)
-        DiodeText("Your usual rows are already here. Uncheck the ones you do not need this month.", color = Diode.colors.textMuted)
-        val defaults = mapOf("Rent" to 850_00L, "Transit pass" to 65_00L, "Phone plan" to 20_00L)
-        groups.forEach { g ->
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                DiodeText(g.name, Diode.type.heading)
-                DiodeCard {
-                    g.lines.forEach { line ->
-                        DiodeCheckRow(
-                            line,
-                            line !in off,
-                            { on -> off = if (on) off - line else off + line },
-                            trailing = defaults[line]?.let(Money::format) ?: "To fill in",
-                        )
-                    }
-                }
-            }
-        }
-    }
 }

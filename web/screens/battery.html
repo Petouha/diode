@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" class="diode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battery</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="../lib/diode.css">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<main>
+  <h1 class="diode-title">Battery</h1>
+  <div class="diode-tiles">
+    <section class="diode-tile diode-tile--banner">
+      <div class="left"><diode-dots large text="37%"></diode-dots><p class="diode-body" id="left"></p></div>
+      <diode-grid total="100" unlit="59" signal="4" label="37% left, 4% used in the last hour"></diode-grid>
+      <ul class="diode-legend"><li><i></i>Left</li><li><i data-tone="signal"></i>Last hour</li><li><i data-tone="unlit"></i>Used</li></ul>
+    </section>
+    <div class="diode-tile diode-tile--dial"><diode-dial id="hours" value="15" text="hrs"></diode-dial></div>
+    <div class="diode-tile diode-tile--square"><diode-dots text="Screen"></diode-dots><div><p class="diode-title">3 h 12</p><p class="diode-support">since the last charge</p></div></div>
+  </div>
+  <div class="diode-list"><label class="diode-row"><span>Power saver</span><input type="checkbox" role="switch" class="diode-switch" id="saver"></label></div>
+  <section class="diode-list">
+    <div class="diode-group"><div><span>Apps</span><span>41%</span></div><diode-meter progress="0.41"></diode-meter><p class="diode-support">of a full charge</p></div>
+    <div class="diode-row"><span>Maps</span><b>18%</b></div>
+    <div class="diode-row"><span>Camera</span><b>14%</b></div>
+    <div class="diode-row"><span>Music</span><b>9%</b></div>
+  </section>
+  <section class="diode-list">
+    <div class="diode-group"><div><span>System</span><span>22%</span></div><diode-meter progress="0.22"></diode-meter><p class="diode-support">of a full charge</p></div>
+    <div class="diode-row"><span>Screen</span><b>16%</b></div>
+    <div class="diode-row"><span>Network</span><b>6%</b></div>
+  </section>
+</main>
+
+<script type="module">
+import "../lib/diode.js";
+import "./screen.js";
+
+const $ = (id) => document.getElementById(id);
+const USED = 15;
+
+function draw() {
+  const hours = $("saver").checked ? 13 : 9;
+  $("left").textContent = `about ${hours} hours left`;
+  Object.assign($("hours"), { total: USED + hours, figure: hours, label: `${hours} hours left` });
+}
+$("saver").addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>

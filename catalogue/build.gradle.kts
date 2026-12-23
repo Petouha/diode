@@ -28,5 +28,6 @@ android {
 
 dependencies {
     implementation(project(":design"))
+    implementation(project(":money"))
     implementation(libs.activity.compose)
 }

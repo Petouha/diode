@@ -4,16 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>December</title>
-<link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="lib/fonts.css">
-<link rel="stylesheet" href="lib/diode.css">
-<style>
-  html { scrollbar-width: none; }
-  body { margin: 0; }
-  main { display: grid; gap: 12px; max-width: 480px; margin: auto; padding: 52px 14px 116px; }
-  h1 { padding: 0 6px 10px; }
-  .left { display: grid; gap: 14px; }
-</style>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="../lib/diode.css">
+<link rel="stylesheet" href="../lib/money.css">
+<link rel="stylesheet" href="screen.css">
 </head>
 <body>
 <main>
@@ -22,9 +17,9 @@
     <section class="diode-tile diode-tile--banner diode-tile--now" id="budget">
       <div class="left"><diode-dots large id="left"></diode-dots><p class="diode-body" id="left-label"></p></div>
       <diode-grid id="grid" total="240000"></diode-grid>
-      <ul class="diode-legend" id="legend"><li><i></i>Free</li><li><i data-tone="reserved"></i>Reserved</li><li><i data-tone="latest"></i>Last added</li><li><i data-tone="spent"></i>Spent</li></ul>
+      <ul class="diode-legend" id="legend"><li><i></i>Free</li><li><i data-tone="dim"></i>Reserved</li><li><i data-tone="signal"></i>Last added</li><li><i data-tone="unlit"></i>Spent</li></ul>
     </section>
-    <div class="diode-tile diode-tile--dial"><diode-dial day="22" days="31" text="Dec" label="December 22"></diode-dial></div>
+    <div class="diode-tile diode-tile--dial"><diode-dial value="22" total="31" text="Dec" label="December 22"></diode-dial></div>
     <button type="button" class="diode-tile diode-tile--square" data-line="Savings"><diode-dots text="Savings"></diode-dots><span><span class="diode-title" id="saved"></span><br><span class="diode-support" id="saved-note"></span></span></button>
   </div>
   <div id="groups" style="display:contents"></div>
@@ -46,7 +41,9 @@
 </dialog>
 
 <script type="module">
-import { closeOnBackdrop, digits, format, parse, withSymbol } from "./lib/diode.js";
+import { closeOnBackdrop } from "../lib/diode.js";
+import { digits, format, parse, withSymbol } from "../lib/money.js";
+import "./screen.js";
 
 const $ = (id) => document.getElementById(id);
 const TOTAL = 240000;
@@ -69,13 +66,13 @@ function draw() {
   $("budget").classList.toggle("diode-tile--now", !over);
   $("legend").hidden = over;
   $("legend").style.display = over ? "none" : "";
-  Object.assign($("grid"), { spent: spent - latest, latest, reserved });
+  Object.assign($("grid"), { unlit: spent - latest, signal: latest, dim: reserved, label: `${format(spent)} spent, ${format(reserved)} reserved` });
   $("saved").textContent = format(SAVED_BEFORE + lines.Savings);
   $("saved-note").textContent = `+ ${format(lines.Savings)} this month`;
   $("groups").innerHTML = GROUPS.map(([name, limit, names]) => {
     const used = total(names);
     const rest = limit - used;
-    const meter = !limit ? "" : `<diode-meter used="${used}" limit="${limit}"></diode-meter>${rest >= 0
+    const meter = !limit ? "" : `<diode-meter progress="${used / limit}"></diode-meter>${rest >= 0
       ? `<p class="diode-support">${format(rest)} left of ${format(limit)}</p>`
       : `<p class="diode-error">${format(-rest)} over the ${format(limit)} limit</p>`}`;
     const rows = names.filter((n) => n in lines).map((n) => `<button type="button" class="diode-row" data-line="${n}"><span>${n}</span><b>${format(lines[n])}</b></button>`).join("");
@@ -132,12 +129,7 @@ $("undo").querySelector("button").addEventListener("click", () => {
   before = null;
   draw();
 });
-// The site that shows this screen in a frame passes its theme on.
-addEventListener("message", ({ data }) => {
-  if (data?.theme === "light" || data?.theme === "dark") document.documentElement.dataset.theme = data.theme;
-});
 draw();
-parent !== window && parent.postMessage("ready", "*");
 </script>
 </body>
 </html>

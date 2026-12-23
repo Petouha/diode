@@ -14,7 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.petouha.diode.DiodeTheme
 
-/** CI opens a given page: `am start -n … --es page month --ez light true`. */
+/** CI opens a given page: `am start -n … --es page battery --ez light true`. */
 class MainActivity : ComponentActivity() {
     private var page by mutableStateOf<Page?>(null)
     private var light by mutableStateOf(false)
@@ -34,9 +34,11 @@ class MainActivity : ComponentActivity() {
                 key(page) {
                     when (page) {
                         null -> Index(light, { light = it }, { page = it })
-                        Page.Month -> MonthPage()
-                        Page.Expense -> MonthPage(startWithSheet = true)
-                        Page.January -> NewMonthPage { page = Page.Month }
+                        Page.Battery -> BatteryPage()
+                        Page.Timer -> TimerPage()
+                        Page.Player -> PlayerPage()
+                        Page.Budget -> BudgetPage()
+                        Page.Expense -> BudgetPage(startWithSheet = true)
                         Page.Tiles -> TilesPage()
                         Page.Controls -> ControlsPage()
                         Page.Inputs -> InputsPage()
@@ -59,9 +61,11 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class Page(val title: String) {
-    Month("The month"),
-    Expense("Add an expense"),
-    January("New month"),
+    Battery("Battery"),
+    Timer("Timer"),
+    Player("Music player"),
+    Budget("Budget"),
+    Expense("Budget, add an expense"),
     Tiles("Tiles"),
     Controls("Controls"),
     Inputs("Inputs"),

@@ -8,8 +8,10 @@
   "files": ["web/lib", "docs/licenses"],
   "exports": {
     ".": { "types": "./web/lib/diode.d.ts", "default": "./web/lib/diode.js" },
+    "./money": { "types": "./web/lib/money.d.ts", "default": "./web/lib/money.js" },
     "./tokens": { "types": "./web/lib/tokens.d.ts", "default": "./web/lib/tokens.js" },
     "./diode.css": "./web/lib/diode.css",
+    "./money.css": "./web/lib/money.css",
     "./fonts.css": "./web/lib/fonts.css"
   },
   "sideEffects": true,

@@ -28,16 +28,15 @@ diode-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: 
 diode-grid { display: block; }
 diode-grid svg { display: block; width: 100%; }
 diode-grid circle { fill: var(--diode-text); transition: fill .3s; transition-delay: calc(var(--i, 0) * 3ms); }
-.diode-legend i { border-radius: 50%; aspect-ratio: 1; background: var(--diode-text); }
-diode-grid [data-tone="spent"] { fill: var(--diode-control); }
-diode-grid [data-tone="reserved"] { fill: var(--diode-dot-reserved); }
-diode-grid :is([data-tone="latest"], [data-tone="over"]) { fill: var(--diode-signal); }
-.diode-legend [data-tone="spent"] { background: var(--diode-control); }
-.diode-legend [data-tone="reserved"] { background: var(--diode-dot-reserved); }
-.diode-legend [data-tone="latest"] { background: var(--diode-signal); }
+diode-grid [data-tone="unlit"] { fill: var(--diode-control); }
+diode-grid [data-tone="dim"] { fill: var(--diode-dot-dim); }
+diode-grid [data-tone="signal"] { fill: var(--diode-signal); }
+.diode-legend i { width: 10px; aspect-ratio: 1; border-radius: 50%; background: var(--diode-text); }
+.diode-legend [data-tone="unlit"] { background: var(--diode-control); }
+.diode-legend [data-tone="dim"] { background: var(--diode-dot-dim); }
+.diode-legend [data-tone="signal"] { background: var(--diode-signal); }
 .diode-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; list-style: none; font: var(--diode-support); color: var(--diode-text-muted); }
 .diode-legend li { display: flex; align-items: center; gap: 6px; }
-.diode-legend i { width: 10px; }
 
 diode-meter { display: flex; gap: 4px; height: 7px; }
 diode-meter i { flex: 1; border-radius: 4px; background: var(--diode-control); transition: background-color .3s; }
@@ -48,13 +47,13 @@ diode-dial { display: block; aspect-ratio: 1; }
 diode-dial > svg { display: block; width: 100%; height: 100%; }
 diode-dial line { stroke: var(--diode-control); stroke-width: 1.6; }
 diode-dial line[data-past] { stroke: var(--diode-outline); }
-diode-dial line[data-today] { stroke: var(--diode-text); stroke-width: 2.4; }
+diode-dial line[data-current] { stroke: var(--diode-text); stroke-width: 2.4; }
 diode-dial [data-now] { fill: var(--diode-signal); }
 diode-dial text { font: 400 28px Geist, system-ui, sans-serif; letter-spacing: -.04em; fill: var(--diode-text); text-anchor: middle; }
 diode-dial svg svg { fill: var(--diode-text-muted); overflow: visible; }
 
 /* --- buttons --- */
-.diode-button, .diode-icon-button, diode-keypad button { appearance: none; border: 0; margin: 0; color: var(--diode-text); background: var(--diode-control); border-radius: 999px; cursor: pointer; text-decoration: none; transition: scale .16s ease-out, background-color .16s; }
+.diode-button, .diode-icon-button { appearance: none; border: 0; margin: 0; color: var(--diode-text); background: var(--diode-control); border-radius: 999px; cursor: pointer; text-decoration: none; transition: scale .16s ease-out, background-color .16s; }
 .diode-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 24px; font: var(--diode-heading); text-align: center; }
 .diode-button--primary { background: var(--diode-filled); color: var(--diode-on-filled); }
 .diode-button--quiet, .diode-button--danger { background: transparent; box-shadow: inset 0 0 0 1.5px var(--diode-control); font: var(--diode-body); }
@@ -62,7 +61,7 @@ diode-dial svg svg { fill: var(--diode-text-muted); overflow: visible; }
 .diode-button--wide { display: flex; width: 100%; }
 .diode-icon-button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; }
 .diode-icon-button--quiet { background: transparent; color: var(--diode-text-muted); }
-:is(.diode-button, .diode-icon-button, .diode-tile, diode-keypad button):active:not(:disabled) { scale: .96; }
+:is(.diode-button, .diode-icon-button, .diode-tile):active:not(:disabled) { scale: .96; }
 div.diode-tile:active { scale: none; }
 .diode-button:disabled { opacity: .4; cursor: default; }
 @media (hover: hover) { :is(.diode-button--quiet, .diode-button--danger, .diode-icon-button--quiet):hover { background: var(--diode-control); } }
@@ -97,8 +96,6 @@ div.diode-tile:active { scale: none; }
 .diode-input::placeholder { color: var(--diode-text-muted); opacity: 1; }
 .diode-input[aria-invalid="true"] { border-color: var(--diode-signal-text); }
 .diode-error { font: var(--diode-support); color: var(--diode-signal-text); margin: 0; padding-left: 4px; }
-diode-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-diode-keypad button { display: grid; place-items: center; min-height: 54px; padding: 0; font: 400 1.375rem/1 "Geist Mono", ui-monospace, monospace; touch-action: manipulation; user-select: none; }
 
 /* --- segmented lists --- */
 .diode-list { display: grid; gap: var(--diode-row-gap); margin: 0; padding: 0; border-radius: var(--diode-radius-card); overflow: hidden; list-style: none; }
@@ -157,6 +154,6 @@ diode-keypad button { display: grid; place-items: center; min-height: 54px; padd
 .diode-sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--diode-mono); }
 
 @media (prefers-reduced-motion: reduce) {
-  :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-meter i, diode-keypad button),
+  :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-meter i),
   .diode-switch::after, .diode-sheet, .diode-sheet::backdrop { transition: none !important; }
 }

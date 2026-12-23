@@ -1,8 +1,10 @@
-package com.petouha.diode
+package com.petouha.diode.money
 
+import com.petouha.diode.DotFont
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MoneyTest {
@@ -24,6 +26,11 @@ class MoneyTest {
         assertEquals("$1,234,567", Money.format(1_234_567_00))
         assertEquals("-$580.30", Money.format(-580_30))
         assertEquals("-580.30", Money.digits(-580_30))
+    }
+
+    @Test
+    fun `every displayed amount has its dot characters`() {
+        assertTrue(DotFont.supports(Money.digits(-1_234_567_89)))
     }
 
     @Test

@@ -14,14 +14,14 @@ data class DiodeColors(
     val card: Color,
     /** One step above the tile: keys, chips, unlit dots. */
     val control: Color,
-    /** Main text, and free dots. */
+    /** Main text, and lit dots. */
     val text: Color,
     /** The same text at 60%: details, legends, labels. */
     val textMuted: Color,
     /** An outline that has to be seen: field, empty checkbox. */
     val outline: Color,
-    /** A dot reserved by an envelope. */
-    val dotReserved: Color,
+    /** A dot between lit and unlit: there, but not available. */
+    val dotDim: Color,
     /** Nothing's red. Fills a dot or a tile, never text. */
     val signal: Color,
     /** The same red, with enough contrast to be read. */
@@ -44,7 +44,7 @@ val DarkColors = DiodeColors(
     text = Color(0xFFF0F0F0),
     textMuted = Color(0xFFA3A3A3),
     outline = Color(0xFF8C8C8C),
-    dotReserved = Color(0xFF6A6A6A),
+    dotDim = Color(0xFF6A6A6A),
     signal = Color(0xFFD71921),
     signalText = Color(0xFFFF8085),
     onSignal = Color(0xFFFFFFFF),
@@ -61,7 +61,7 @@ val LightColors = DiodeColors(
     text = Color(0xFF1B1B1B),
     textMuted = Color(0xFF5F5F5F),
     outline = Color(0xFF737373),
-    dotReserved = Color(0xFF868686),
+    dotDim = Color(0xFF868686),
     signal = Color(0xFFD71921),
     signalText = Color(0xFFB0101A),
     onSignal = Color(0xFFFFFFFF),
@@ -73,7 +73,7 @@ val LightColors = DiodeColors(
 internal class TypeToken(val family: String, val size: Int, val line: Int, val weight: Int, val tracking: Double)
 
 internal object TypeTokens {
-    /** The point of a tile, except what is left to spend. */
+    /** The point of a tile, except the large dots. */
     val display = TypeToken("sans", 56, 60, 400, -1.7)
     /** The name of the screen, only one. */
     val title = TypeToken("sans", 34, 40, 400, -0.9)

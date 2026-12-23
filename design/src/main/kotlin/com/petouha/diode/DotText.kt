@@ -56,7 +56,7 @@ object DotFont {
 }
 
 /**
- * What is left to spend, in large, once per screen; or a small label:
+ * The figure the screen exists for, in large, once per screen; or a small label:
  * a date, a unit, a place. Never a sentence.
  * The pitch tightens on its own when the text is too long for the width.
  * When the text changes, dots go dark and light up from one digit to the next.

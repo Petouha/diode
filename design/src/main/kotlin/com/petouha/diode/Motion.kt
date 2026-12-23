@@ -32,7 +32,7 @@ object DiodeMotion {
     /** A control changes state. */
     const val STATE = 140
 
-    /** A sheet changes step, an amount changes. */
+    /** A sheet changes step, a value changes. */
     const val STEP = 220
 
     /** The screen changes. */
@@ -72,7 +72,7 @@ object DiodeMotion {
     }
 }
 
-/** An amount or a date that may change while you look at it: the new one takes the old one's place. */
+/** A figure or a date that may change while you look at it: the new one takes the old one's place. */
 @Composable
 fun DiodeValue(
     text: String,

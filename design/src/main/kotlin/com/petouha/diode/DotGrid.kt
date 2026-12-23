@@ -26,39 +26,54 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-enum class DotTone { Spent, Latest, Reserved, Free, Over }
+/** What a dot looks like. What it means is up to the screen, and [DotLegend] says it. */
+enum class DotTone {
+    /** White on black, black on white. */
+    Lit,
 
-data class DotPart(val tone: DotTone, val amount: Long)
+    /** Halfway: there, but not available. */
+    Dim,
+
+    /** Red: happening now. */
+    Signal,
+
+    /** Off, barely visible. */
+    Unlit,
+}
+
+/** [value] is in any unit, as long as it is the same as the total: percent, seconds, cents, bytes. */
+data class DotPart(val tone: DotTone, val value: Long)
 
 /**
- * Spreads [parts] over [dots] dots, in order; whatever is left is free.
- * A part above zero always gets at least one dot, otherwise a small expense would not show.
+ * Spreads [parts] over [dots] dots, in order; whatever is left is lit.
+ * A part above zero always gets at least one dot, otherwise a small change would not show.
+ * When the parts exceed [total], every dot turns to [DotTone.Signal].
  */
 fun allocateDots(parts: List<DotPart>, total: Long, dots: Int): List<DotTone> {
-    val used = parts.sumOf { it.amount }
-    if (total <= 0 || used > total) return List(dots) { DotTone.Over }
+    val used = parts.sumOf { it.value }
+    if (total <= 0 || used > total) return List(dots) { DotTone.Signal }
     val out = ArrayList<DotTone>(dots)
     var sum = 0L
     parts.forEach { part ->
-        if (part.amount <= 0) return@forEach
-        sum += part.amount
+        if (part.value <= 0) return@forEach
+        sum += part.value
         val end = (sum.toDouble() / total * dots).roundToInt().coerceAtLeast(out.size + 1).coerceAtMost(dots)
         while (out.size < end) out += part.tone
     }
-    while (out.size < dots) out += DotTone.Free
+    while (out.size < dots) out += DotTone.Lit
     return out
 }
 
 private fun DiodeColors.dot(tone: DotTone) = when (tone) {
-    DotTone.Spent -> control
-    DotTone.Reserved -> dotReserved
-    DotTone.Latest, DotTone.Over -> signal
-    DotTone.Free -> text
+    DotTone.Lit -> text
+    DotTone.Dim -> dotDim
+    DotTone.Signal -> signal
+    DotTone.Unlit -> control
 }
 
 /**
- * The month's budget in a hundred dots: what is left is lit, what is spent goes dark,
- * starting from the end. A change spreads from dot to dot.
+ * A whole in a hundred dots: a charge, a duration, a budget. [parts] are laid from the end, in order,
+ * and the rest of [total] is lit. A change spreads from dot to dot.
  */
 @Composable
 fun DotGrid(
@@ -95,7 +110,7 @@ fun DotGrid(
     }
 }
 
-/** The legend goes with the grid: nobody can guess four states. */
+/** The legend goes with the grid: nobody can guess what a dot stands for. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DotLegend(entries: List<Pair<DotTone, String>>, modifier: Modifier = Modifier) {

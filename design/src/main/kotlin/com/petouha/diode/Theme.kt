@@ -39,7 +39,7 @@ private fun style(token: TypeToken) = TextStyle(
     fontSize = token.size.sp,
     lineHeight = token.line.sp,
     letterSpacing = token.tracking.sp,
-    // Digits of equal width: amounts line up from one row to the next.
+    // Digits of equal width: figures line up from one row to the next.
     fontFeatureSettings = "tnum",
 )
 

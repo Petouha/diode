@@ -1,4 +1,4 @@
-package com.petouha.diode
+package com.petouha.diode.money
 
 import kotlin.math.abs
 

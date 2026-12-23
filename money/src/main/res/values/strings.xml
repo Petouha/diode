@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- To translate or reword, define the same names in the app's own strings: they win over these. -->
+<resources>
+    <string name="diode_erase">Erase</string>
+    <string name="diode_clear">Clear all</string>
+    <string name="diode_decimal">Decimal separator</string>
+</resources>

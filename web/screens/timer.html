@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" class="diode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../lib/fonts.css">
+<link rel="stylesheet" href="../lib/diode.css">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<main>
+  <h1 class="diode-title">Focus</h1>
+  <div class="diode-tiles">
+    <section class="diode-tile diode-tile--banner" id="banner">
+      <div class="left"><diode-dots large id="left"></diode-dots><p class="diode-body">left out of 25 minutes</p></div>
+      <diode-grid id="grid" total="1500"></diode-grid>
+      <ul class="diode-legend"><li><i></i>Left</li><li><i data-tone="signal"></i>Now</li><li><i data-tone="unlit"></i>Gone</li></ul>
+    </section>
+    <div class="diode-tile diode-tile--dial"><diode-dial id="seconds" total="60" text="sec"></diode-dial></div>
+    <div class="diode-tile diode-tile--square"><diode-dots text="Next"></diode-dots><div><p class="diode-title">5 min</p><p class="diode-support">Break</p></div></div>
+  </div>
+  <section class="diode-list">
+    <div class="diode-group"><div><span>Today</span><span>1 of 4</span></div><diode-meter progress="0.25"></diode-meter><p class="diode-support">Round 2 under way</p></div>
+    <div class="diode-row"><span>Focus</span><b>25 min</b></div>
+    <div class="diode-row"><span>Break</span><b>5 min</b></div>
+    <div class="diode-row"><span>Long break</span><b>15 min</b></div>
+  </section>
+</main>
+
+<div class="diode-bar">
+  <nav class="diode-glass" aria-label="Timer"><button type="button" class="diode-icon-button" aria-label="Start over" id="restart"><diode-icon name="restart"></diode-icon></button></nav>
+  <button type="button" class="diode-icon-button" aria-label="Start" id="run"><diode-icon name="play"></diode-icon></button>
+</div>
+
+<script type="module">
+import "../lib/diode.js";
+import { clock } from "./screen.js";
+
+const $ = (id) => document.getElementById(id);
+const TOTAL = 25 * 60;
+let elapsed = 575;
+let ticking = 0;
+
+function draw() {
+  const left = TOTAL - elapsed;
+  $("left").text = clock(left);
+  Object.assign($("grid"), { unlit: elapsed, signal: left ? 1 : 0, label: `${Math.floor(elapsed / 60)} minutes gone out of 25` });
+  Object.assign($("seconds"), { value: elapsed % 60, figure: left % 60, label: `${left % 60} seconds` });
+  $("banner").classList.toggle("diode-tile--now", ticking > 0);
+  $("run").firstElementChild.name = ticking ? "pause" : "play";
+  $("run").setAttribute("aria-label", ticking ? "Pause" : "Start");
+}
+
+function run(on) {
+  clearInterval(ticking);
+  ticking = on ? setInterval(() => { elapsed += 1; elapsed < TOTAL ? draw() : run(false); }, 1000) : 0;
+  draw();
+}
+$("run").addEventListener("click", () => run(!ticking && elapsed < TOTAL));
+$("restart").addEventListener("click", () => { elapsed = 0; run(false); });
+draw();
+</script>
+</body>
+</html>

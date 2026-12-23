@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * Some outlines taken from nothing-os5-concepts, (c) 2026 Yehia Seyam, MIT license
  * (docs/licenses/nothing-os5-concepts-MIT.txt).
  */
-enum class DiodeGlyph { Plus, Close, Check, Backspace, ChevronLeft, ChevronRight, Edit, Repeat, Home, ArrowUp, ArrowRight, Minus, Undo, Restart, Box, Settings }
+enum class DiodeGlyph { Plus, Close, Check, Backspace, ChevronLeft, ChevronRight, Edit, Repeat, Home, ArrowUp, ArrowRight, Minus, Undo, Restart, Box, Settings, Play, Pause, Previous, Next }
 
 /** Decorative on its own: the button that holds it says what it does. */
 @Composable
@@ -81,6 +81,18 @@ fun DiodeIcon(glyph: DiodeGlyph, modifier: Modifier = Modifier, size: Dp = 22.dp
             DiodeGlyph.Settings -> {
                 line(4f, 8f, 13f, 8f); line(17f, 8f, 20f, 8f); line(15f, 5.5f, 15f, 10.5f)
                 line(4f, 16f, 7f, 16f); line(11f, 16f, 20f, 16f); line(9f, 13.5f, 9f, 18.5f)
+            }
+            DiodeGlyph.Play -> poly(8f, 5f, 19f, 12f, 8f, 19f, close = true)
+            DiodeGlyph.Pause -> {
+                line(9f, 5.5f, 9f, 18.5f); line(15f, 5.5f, 15f, 18.5f)
+            }
+            DiodeGlyph.Previous -> {
+                poly(18f, 6f, 9f, 12f, 18f, 18f, close = true)
+                line(6f, 6f, 6f, 18f)
+            }
+            DiodeGlyph.Next -> {
+                poly(6f, 6f, 15f, 12f, 6f, 18f, close = true)
+                line(18f, 6f, 18f, 18f)
             }
             DiodeGlyph.Edit -> {
                 poly(5f, 19f, 5.5f, 15f, 15.5f, 5f, 19f, 8.5f, 9f, 18.5f, close = true)

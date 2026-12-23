@@ -1,0 +1,6 @@
+/* The frame the four demo screens share. The components all come from ../lib. */
+html { scrollbar-width: none; }
+body { margin: 0; }
+main { display: grid; gap: 12px; max-width: 480px; margin: auto; padding: 52px 14px 116px; }
+h1 { padding: 0 6px 10px; }
+.left { display: grid; gap: 14px; }

@@ -1,0 +1,7 @@
+/* Optional, with money.js: the keypad for amounts. Comes after diode.css. */
+diode-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+diode-keypad button { appearance: none; display: grid; place-items: center; min-height: 54px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--diode-control); color: var(--diode-text); font: 400 1.375rem/1 "Geist Mono", ui-monospace, monospace; cursor: pointer; touch-action: manipulation; user-select: none; transition: scale .16s ease-out; }
+diode-keypad button:active { scale: .96; }
+diode-keypad button:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { diode-keypad button { transition: none; } }

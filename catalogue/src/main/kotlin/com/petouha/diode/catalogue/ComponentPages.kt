@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.petouha.diode.*
+import com.petouha.diode.money.*
 
 @Composable
 fun Index(light: Boolean, onLight: (Boolean) -> Unit, onOpen: (Page) -> Unit) = DiodeScaffold {
@@ -35,57 +37,58 @@ private fun Section(title: String, note: String, content: @Composable () -> Unit
     }
 }
 
-val monthLegend = listOf(
-    DotTone.Free to "Free",
-    DotTone.Reserved to "Reserved",
-    DotTone.Latest to "Last added",
-    DotTone.Spent to "Spent",
-)
-
 @Composable
 fun TilesPage() = DiodeScaffold {
-    var paused by remember { mutableStateOf(true) }
+    var silent by remember { mutableStateOf(true) }
     DiodeText("Tiles", Diode.type.title)
     TileGrid {
-        FigureTile("Today", Money.format(18_75), "Groceries", now = true)
-        Tile(TileSpan.Square, shape = DiodeShapes.round) { MonthDial(22, 31, "days", "9 days until January", figure = "9") }
+        FigureTile("Outside", "18°", "Light rain", now = true)
+        Tile(TileSpan.Square, shape = DiodeShapes.round) { Dial(22, 31, "days", "9 days until January", figure = "9") }
         PillTile("9", "days until January")
         RoundTile(DiodeGlyph.Plus, "Add", RoundTone.Filled) {}
-        RoundTile(DiodeGlyph.Minus, "Pause spending", if (paused) RoundTone.Signal else RoundTone.Rest) { paused = !paused }
+        RoundTile(DiodeGlyph.Minus, "Do not disturb", if (silent) RoundTone.Signal else RoundTone.Rest) { silent = !silent }
         Tile(TileSpan.Round, now = false) { DotText("↑", maxPitch = 4.dp, spokenText = "Sent") }
         RoundTile(DiodeGlyph.Undo, "Undo") {}
-        Tile(TileSpan.Pill) { DotText("Rent paid") }
+        Tile(TileSpan.Pill) { DotText("Gate B12") }
     }
 }
 
 @Composable
 fun MeasuresPage() = DiodeScaffold {
     DiodeText("Measures", Diode.type.title)
-    Section("Dots", "What is left in large, labels in small") {
-        DotText(Money.digits(816_60), maxPitch = 9.dp)
+    Section("Dots", "The figure of the screen in large, labels in small") {
+        DotText("72%", maxPitch = 9.dp)
         DotText("22 December")
     }
-    Section("An amount that changes", "Only the dots that change are animated") {
-        var spent by remember { mutableStateOf(false) }
-        val left = if (spent) 1_385_50L else 1_400_00L
-        DotText(Money.digits(left), maxPitch = 6.dp)
-        DiodeValue(Money.format(left))
-        DiodeButton("Spend ${Money.format(14_50)}", { spent = !spent })
+    Section("A figure that changes", "Only the dots that change are animated") {
+        var later by remember { mutableStateOf(false) }
+        val time = if (later) "14:05" else "14:00"
+        DotText(time, maxPitch = 6.dp)
+        DiodeValue(time)
+        DiodeButton("Five minutes later", { later = !later })
     }
-    Section("Budget grid", "A month under way, then one that went over") {
+    Section("Dot grid", "A charge, a storage with its four states, then one past its total") {
+        DotGrid(listOf(DotPart(DotTone.Unlit, 28)), total = 100, description = "72% charged")
         DotGrid(
-            listOf(DotPart(DotTone.Spent, 1_299_65), DotPart(DotTone.Latest, 18_75), DotPart(DotTone.Reserved, 265_00)),
-            total = 2_400_00,
-            description = "Budget under way",
+            listOf(DotPart(DotTone.Unlit, 71), DotPart(DotTone.Signal, 3), DotPart(DotTone.Dim, 14)),
+            total = 128,
+            description = "40 GB free out of 128",
         )
-        DotLegend(monthLegend)
-        DotGrid(listOf(DotPart(DotTone.Spent, 2_500_00)), total = 2_400_00, description = "Over budget")
+        DotLegend(listOf(DotTone.Lit to "Free", DotTone.Dim to "System", DotTone.Signal to "Downloading", DotTone.Unlit to "Used"))
+        DotGrid(listOf(DotPart(DotTone.Unlit, 130)), total = 128, description = "2 GB too many")
     }
-    Section("Envelopes", "A meter only when there is a limit") {
+    Section("Dial", "Hours, seconds, tracks: whatever comes in steps") {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Dial(14, 24, "hour", "Hour 14 of 24", Modifier.weight(1f).aspectRatio(1f))
+            Dial(35, 60, "sec", "25 seconds left", Modifier.weight(1f).aspectRatio(1f), figure = "25")
+            Dial(4, 11, "of 11", "Track 4 of 11", Modifier.weight(1f).aspectRatio(1f))
+        }
+    }
+    Section("Groups", "A meter only when there is a limit") {
         DiodeCard {
-            GroupHeader("Bills", 935_00, 1_200_00, "⌂") {}
-            GroupHeader("Going out", 96_50, 80_00) {}
-            GroupHeader("Daily life", 203_40, 0) {}
+            GroupHeader("Photos", "48 GB", "16 GB left of 64 GB", progress = 0.75f, glyph = "◈") {}
+            GroupHeader("Mobile data", "11 GB", "1 GB over the 10 GB limit", progress = 1.1f) {}
+            GroupHeader("Steps", "8,240") {}
         }
     }
 }
@@ -94,32 +97,32 @@ fun MeasuresPage() = DiodeScaffold {
 fun ControlsPage() = DiodeScaffold {
     var period by remember { mutableIntStateOf(1) }
     var end by remember { mutableIntStateOf(1) }
-    var monthly by remember { mutableStateOf(true) }
+    var weekdays by remember { mutableStateOf(true) }
     DiodeText("Controls", Diode.type.title)
     Section("Buttons", "Only one filled button per context") {
-        DiodeButton("Add an expense", {}, Modifier.fillMaxWidth(), Emphasis.Primary)
-        DiodeButton("New group", {}, Modifier.fillMaxWidth())
+        DiodeButton("Start the timer", {}, Modifier.fillMaxWidth(), Emphasis.Primary)
+        DiodeButton("New alarm", {}, Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DiodeButton("Cancel", {}, Modifier.weight(1f), Emphasis.Quiet)
             DiodeDangerButton("Remove", {}, Modifier.weight(1f))
         }
-        DiodeButton("Start January", {}, Modifier.fillMaxWidth(), Emphasis.Primary, enabled = false)
+        DiodeButton("Save", {}, Modifier.fillMaxWidth(), Emphasis.Primary, enabled = false)
     }
     Section("Choosing", "Words, or ideas that have an icon") {
         SegmentedControl(listOf("Week", "Month", "Year"), period, { period = it })
         RoundChoice(
             listOf(
-                RoundOption(DiodeGlyph.Restart, "Start from zero"),
-                RoundOption(DiodeGlyph.Box, "Set aside"),
-                RoundOption(DiodeGlyph.ArrowRight, "Carry over"),
+                RoundOption(DiodeGlyph.Repeat, "Every day"),
+                RoundOption(DiodeGlyph.Check, "Only once"),
+                RoundOption(DiodeGlyph.ArrowRight, "Next days"),
             ),
             end,
             { end = it },
         )
     }
     Section("Switch", "It acts right away") {
-        DiodeSwitchRow("Repeats every month", monthly, { monthly = it })
-        DiodeSwitchRow("Warn me when I go over", !monthly, { monthly = !it })
+        DiodeSwitchRow("Repeat on weekdays", weekdays, { weekdays = it })
+        DiodeSwitchRow("Vibrate only", !weekdays, { weekdays = !it })
     }
 }
 
@@ -127,30 +130,31 @@ fun ControlsPage() = DiodeScaffold {
 @Composable
 fun InputsPage() = DiodeScaffold {
     var name by remember { mutableStateOf("") }
-    var pick by remember { mutableStateOf("Groceries") }
+    var pick by remember { mutableStateOf("Kitchen") }
     var typed by remember { mutableStateOf("42.5") }
-    var checked by remember { mutableStateOf(setOf("Rent")) }
+    var checked by remember { mutableStateOf(setOf("Passport")) }
     DiodeText("Inputs", Diode.type.title)
-    Section("Keypad", "A long press on erase clears everything") {
-        DiodeText(Money.withSymbol(typed.ifEmpty { "0" }), Diode.type.display)
-        AmountKeypad({ typed = typeAmount(typed, it) }, { typed = "" })
-    }
-    Section("Field", "A name, never an amount") {
-        DiodeTextField("Group name", name, { name = it }, placeholder = "Travel", error = "Give the group a name.".takeIf { name.isBlank() })
+    Section("Field", "A name, a search, a short text") {
+        DiodeTextField("Alarm name", name, { name = it }, placeholder = "Morning run", error = "Give the alarm a name.".takeIf { name.isBlank() })
     }
     Section("Chips and checkboxes", "Pick a row, prepare a list") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Rent", "Groceries", "Eating out", "Savings").forEach { DiodeChip(it, it == pick, { pick = it }) }
+            listOf("Kitchen", "Bedroom", "Office", "Garden").forEach { DiodeChip(it, it == pick, { pick = it }) }
         }
         DiodeCard {
-            listOf("Rent" to 850_00L, "Transit pass" to 65_00L).forEach { (label, amount) ->
-                DiodeCheckRow(label, label in checked, { on -> checked = if (on) checked + label else checked - label }, trailing = Money.format(amount))
-            }
-            DiodeCheckRow("Phone plan", "Phone plan" in checked, { on -> checked = if (on) checked + "Phone plan" else checked - "Phone plan" }, trailing = Money.format(20_00), onTrailingClick = {})
+            fun toggle(label: String) = { on: Boolean -> checked = if (on) checked + label else checked - label }
+            DiodeCheckRow("Passport", "Passport" in checked, toggle("Passport"))
+            DiodeCheckRow("Charger", "Charger" in checked, toggle("Charger"), trailing = "USB-C")
+            DiodeCheckRow("Socks", "Socks" in checked, toggle("Socks"), trailing = "4 pairs", onTrailingClick = {})
         }
         DiodeCard {
-            ValueRow("Paid on", "December 21") {}
-            ValueRow("Gift", Money.format(35_00), "Birthday") {}
+            ValueRow("Departure", "December 21") {}
+            ValueRow("Seat", "14A", "Window") {}
+            ValueRow("Gate", "Not known yet", muted = true) {}
         }
+    }
+    Section("Amount keypad", "In the money module. A long press on erase clears everything") {
+        DiodeText(Money.withSymbol(typed.ifEmpty { "0" }), Diode.type.display)
+        AmountKeypad({ typed = typeAmount(typed, it) }, { typed = "" })
     }
 }

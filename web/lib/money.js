@@ -1,9 +1,20 @@
+// Optional: money, and nothing else in Diode depends on it.
 // Amounts are whole cents: a floating point number would lose cents along the way.
 // Same rules as Money.kt, and same test cases.
+import "./diode.js"; // <diode-icon>, on the erase key
+import { DiodeElement } from "./element.js";
 
 let style = { prefix: "$", suffix: "", group: ",", decimal: "." };
-export const setStyle = (next) => { style = { ...style, ...next }; };
-export const decimalSeparator = () => style.decimal;
+
+/**
+ * Changes how amounts are written, for the whole page. Call it once, before formatting anything.
+ * `setMoneyStyle({ prefix: "", suffix: "\u00a0€", group: "\u00a0", decimal: "," })` writes “1 032,30 €”.
+ */
+export function setMoneyStyle(next) {
+  style = { ...style, ...next };
+  // Keypads already on the page were drawn in the previous style.
+  globalThis.document?.querySelectorAll("diode-keypad").forEach((element) => element.draw());
+}
 
 /** 103230 becomes “1,032.30”, 60000 becomes “600”. */
 export function digits(cents) {
@@ -49,21 +60,62 @@ export function typeAmount(current, key) {
   return current === "0" ? key : current + key;
 }
 
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "decimal", "0", "erase"];
+
 /**
- * Spreads parts [name, cents] over dots, in order; whatever is left is free.
- * A part above zero always gets at least one dot, otherwise a small expense would not show.
+ * `<diode-keypad value="42.5">`: keypad for amounts.
+ * Fires `input` on every key; `event.detail` holds `{ value, cents }`. A long press on erase clears everything.
+ * `erase` and `decimal` are the names a screen reader gives these two keys.
  */
-export function allocateDots(parts, total, count = 100) {
-  const used = parts.reduce((sum, [, amount]) => sum + amount, 0);
-  if (total <= 0 || used > total) return Array(count).fill("over");
-  const out = [];
-  let sum = 0;
-  for (const [tone, amount] of parts) {
-    if (amount <= 0) continue;
-    sum += amount;
-    const end = Math.min(count, Math.max(out.length + 1, Math.round((sum / total) * count)));
-    while (out.length < end) out.push(tone);
+export class DiodeKeypad extends DiodeElement {
+  static props = { value: String, erase: String, decimal: String };
+  #held = 0;
+  #cleared = false;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener("click", this);
+    for (const type of ["pointerdown", "pointerup", "pointercancel", "pointerleave"]) this.addEventListener(type, this);
   }
-  while (out.length < count) out.push("free");
-  return out;
+
+  disconnectedCallback() {
+    clearTimeout(this.#held);
+    this.removeEventListener("click", this);
+    for (const type of ["pointerdown", "pointerup", "pointercancel", "pointerleave"]) this.removeEventListener(type, this);
+  }
+
+  handleEvent(event) {
+    const key = event.target.closest?.("button")?.dataset.key;
+    if (event.type === "click") {
+      if (key && !this.#cleared) this.#type(typeAmount(this.value, key));
+      this.#cleared = false;
+      return;
+    }
+    clearTimeout(this.#held);
+    if (event.type === "pointerdown") this.#cleared = false;
+    if (event.type === "pointerdown" && key === "erase") {
+      this.#held = setTimeout(() => {
+        this.#cleared = true;
+        this.#type("");
+      }, 500);
+    }
+  }
+
+  #type(value) {
+    this.value = value;
+    this.dispatchEvent(new CustomEvent("input", { bubbles: true, detail: { value, cents: parse(value) ?? 0 } }));
+  }
+
+  draw() {
+    if (!this.childElementCount) {
+      const icon = '<diode-icon name="backspace"></diode-icon>';
+      this.innerHTML = KEYS.map((key) => `<button type="button" data-key="${key}">${key === "erase" ? icon : key}</button>`).join("");
+    }
+    const [erase, decimal] = ["erase", "decimal"].map((key) => this.querySelector(`[data-key="${key}"]`));
+    erase.setAttribute("aria-label", this.erase || "Erase");
+    decimal.setAttribute("aria-label", this.decimal || "Decimal separator");
+    decimal.textContent = style.decimal;
+  }
 }
+
+DiodeKeypad.define("diode-keypad");

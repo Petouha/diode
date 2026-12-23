@@ -30,7 +30,7 @@ jobs:
         with:
           packages: "platform-tools platforms;android-36.1 build-tools;36.0.0"
       - name: Tests and APK
-        run: ./gradlew :design:testDebugUnitTest :catalogue:assembleDebug --console=plain
+        run: ./gradlew :design:testDebugUnitTest :money:testDebugUnitTest :catalogue:assembleDebug --console=plain
       - uses: actions/upload-artifact@v7
         with:
           name: catalogue-apk

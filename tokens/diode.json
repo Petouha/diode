@@ -16,7 +16,7 @@
       "light": "#E0E0E0"
     },
     "text": {
-      "description": "Main text, and free dots.",
+      "description": "Main text, and lit dots.",
       "dark": "#F0F0F0",
       "light": "#1B1B1B"
     },
@@ -30,8 +30,8 @@
       "dark": "#8C8C8C",
       "light": "#737373"
     },
-    "dotReserved": {
-      "description": "A dot reserved by an envelope.",
+    "dotDim": {
+      "description": "A dot between lit and unlit: there, but not available.",
       "dark": "#6A6A6A",
       "light": "#868686"
     },
@@ -68,7 +68,7 @@
   },
   "type": {
     "display": {
-      "description": "The point of a tile, except what is left to spend.",
+      "description": "The point of a tile, except the large dots.",
       "family": "sans",
       "size": 56,
       "line": 60,

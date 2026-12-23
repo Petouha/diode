@@ -36,7 +36,7 @@ class DoctrineTest {
     fun `dots and outlines are visible`() {
         listOf(DarkColors, LightColors).forEach { c ->
             val theme = if (c.isDark) "dark" else "light"
-            check("$theme, reserved dot", 3f, c.dotReserved, c.card)
+            check("$theme, dim dot", 3f, c.dotDim, c.card)
             check("$theme, outline on page", 3f, c.outline, c.page)
             check("$theme, signal", 3f, c.signal, c.page)
             check("$theme, outline on card", 3f, c.outline, c.card)
@@ -46,7 +46,7 @@ class DoctrineTest {
     @Test
     fun `no hardcoded color outside the tokens`() {
         val literal = Regex("""Color\(0x|Color\.(?!Transparent\b|Unspecified\b)[A-Z]\w+""")
-        val offenders = File("src/main/kotlin").walkTopDown()
+        val offenders = listOf("src/main/kotlin", "../money/src/main/kotlin").asSequence().flatMap { File(it).walkTopDown() }
             .filter { it.extension == "kt" && it.name != "Tokens.kt" }
             .flatMap { f -> f.readLines().filter { literal.containsMatchIn(it) }.map { "${f.name}: ${it.trim()}" } }
             .toList()

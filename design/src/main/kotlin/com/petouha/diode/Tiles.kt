@@ -197,17 +197,18 @@ fun TileGridScope.RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = 
 }
 
 /**
- * The month as a dial: one tick per day, and the red dot for today.
- * [figure] replaces the number in the middle, for example to count the days left.
+ * A dial that counts steps: days, hours, seconds, tracks. One tick per step, and a red dot on the current one.
+ * [value] goes from 1 to [total]; at 0, nothing has started and there is no red dot. Beyond 60 ticks, they merge.
+ * [figure] replaces the number in the middle, for example to count what is left.
  */
 @Composable
-fun MonthDial(
-    day: Int,
-    days: Int,
+fun Dial(
+    value: Int,
+    total: Int,
     label: String,
     description: String,
     modifier: Modifier = Modifier,
-    figure: String = day.toString(),
+    figure: String = value.toString(),
 ) {
     val colors = Diode.colors
     BoxWithConstraints(modifier.fillMaxSize().clearAndSetSemantics { contentDescription = description }, Alignment.Center) {
@@ -215,15 +216,15 @@ fun MonthDial(
         Canvas(Modifier.size(side)) {
             val unit = size.minDimension / 100f
             fun at(index: Int, radius: Float): Offset {
-                val angle = 2 * PI * index / days - PI / 2
+                val angle = 2 * PI * index / total - PI / 2
                 return center + Offset((radius * unit * cos(angle)).toFloat(), (radius * unit * sin(angle)).toFloat())
             }
-            repeat(days) { i ->
-                val today = i == day - 1
-                val color = if (today) colors.text else if (i < day) colors.outline else colors.control
-                drawLine(color, at(i, if (today) 39f else 42f), at(i, 46f), (if (today) 2.4f else 1.6f) * unit, StrokeCap.Butt)
+            repeat(total) { i ->
+                val current = i == value - 1
+                val color = if (current) colors.text else if (i < value) colors.outline else colors.control
+                drawLine(color, at(i, if (current) 39f else 42f), at(i, 46f), (if (current) 2.4f else 1.6f) * unit, StrokeCap.Butt)
             }
-            drawCircle(colors.signal, 3.6f * unit, at(day - 1, 31f))
+            if (value in 1..total) drawCircle(colors.signal, 3.6f * unit, at(value - 1, 31f))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             // The size follows the dial, not the phone's font setting: this is a drawing, and already large.

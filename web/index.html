@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diode, a dot-matrix design system</title>
-<meta name="description" content="Diode is a dot-matrix design system for Android and the web, inspired by Nothing OS. Tiles, lists, controls, measures, colors and rules, with the code for each.">
+<meta name="description" content="Diode is a dot-matrix design system for Android and the web, inspired by Nothing OS. For a battery, a timer, a music player, a budget: anything you can count.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="lib/fonts.css">
 <link rel="stylesheet" href="lib/diode.css">
+<link rel="stylesheet" href="lib/money.css">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header class="top">
   <a class="name" href="#home">Diode</a>
   <nav class="scroll" aria-label="Sections">
-    <a href="#install">Install</a><a href="#voices">Voices</a><a href="#tiles">Tiles</a><a href="#lists">Lists</a><a href="#controls">Controls</a><a href="#inputs">Inputs</a><a href="#measures">Measures</a><a href="#colors">Colors</a><a href="#example">Full screen</a><a href="#guidelines">Rules</a><a href="studio/">Studio</a>
+    <a href="#install">Install</a><a href="#voices">Voices</a><a href="#tiles">Tiles</a><a href="#lists">Lists</a><a href="#controls">Controls</a><a href="#inputs">Inputs</a><a href="#measures">Measures</a><a href="#colors">Colors</a><a href="#example">Full screens</a><a href="#guidelines">Rules</a><a href="studio/">Studio</a>
   </nav>
   <button id="theme" class="diode-button small" type="button">Light theme</button>
 </header>
@@ -22,18 +23,19 @@
 <main>
 <section id="home" class="hero">
   <div class="intro">
-    <h1>A budget that reads like a dashboard</h1>
-    <p>Diode is a design system inspired by Nothing OS 5, for the web and for Android. Add an expense and watch the tiles respond.</p>
-    <div class="row" id="quick"></div>
+    <h1>Anything you can count, in dots</h1>
+    <p>Diode is a design system inspired by Nothing OS 5, for the web and for Android. The same three parts show a charge, a duration, a track or a budget.</p>
+    <fieldset class="diode-segmented" id="uses" aria-label="Example"><label><input type="radio" name="use" value="battery" checked>Battery</label><label><input type="radio" name="use" value="timer">Timer</label><label><input type="radio" name="use" value="player">Music</label><label><input type="radio" name="use" value="budget">Budget</label></fieldset>
+    <div class="row" id="actions"></div>
   </div>
   <div class="diode-tiles">
-    <section class="diode-tile diode-tile--banner diode-tile--now" id="budget">
-      <div class="left"><diode-dots large id="left"></diode-dots><p id="left-label"></p></div>
-      <diode-grid id="grid" total="240000" reserved="26500"></diode-grid>
-      <ul class="diode-legend" id="legend"><li><i></i>Free</li><li><i data-tone="reserved"></i>Reserved</li><li><i data-tone="latest"></i>Last added</li><li><i data-tone="spent"></i>Spent</li></ul>
+    <section class="diode-tile diode-tile--banner" id="banner">
+      <div class="left"><diode-dots large id="figure"></diode-dots><p id="note"></p></div>
+      <diode-grid id="grid"></diode-grid>
+      <ul class="diode-legend" id="legend"></ul>
     </section>
-    <div class="diode-tile diode-tile--dial"><diode-dial day="22" days="31" text="Dec" label="December 22"></diode-dial></div>
-    <div class="diode-tile diode-tile--square"><diode-dots text="Savings"></diode-dots><div><p class="diode-title">$1,540</p><p class="diode-support">+ $180 this month</p></div></div>
+    <div class="diode-tile diode-tile--dial"><diode-dial id="hero-dial"></diode-dial></div>
+    <div class="diode-tile diode-tile--square"><diode-dots id="tile-label"></diode-dots><div><p class="diode-title" id="tile-value"></p><p class="diode-support" id="tile-note"></p></div></div>
   </div>
 </section>
 
@@ -41,16 +43,16 @@
   <h2>Install</h2>
   <article>
     <div class="code" data-code="install"></div>
-    <div class="doc"><h3>No framework, so it works with all of them</h3><p>On the web, Diode is one style sheet and six HTML elements. Svelte, Vue and Astro use them like ordinary tags, with no build step.</p><p>Everything is prefixed with <code>diode-</code>: the style sheet touches nothing else in your project.</p></div>
+    <div class="doc"><h3>No framework, so it works with all of them</h3><p>On the web, Diode is one style sheet and five HTML elements. Svelte, Vue and Astro use them like ordinary tags, with no build step.</p><p>Money is separate, in <code>@petouha/diode/money</code>: how amounts are written, and a keypad to type them. Leave it out if your app has none.</p><p>Everything is prefixed with <code>diode-</code>: the style sheet touches nothing else in your project.</p></div>
   </article>
 </section>
 
 <section id="voices">
   <h2>Two voices</h2>
   <div class="voices">
-    <div><div><diode-dots text="816.60" style="height:62px"></diode-dots></div><h3>Dots, large</h3><p>What is left to spend, and nothing else. It is the number people came to read: there is only one per screen.</p></div>
+    <div><div><diode-dots text="72%" style="height:62px"></diode-dots></div><h3>Dots, large</h3><p>The number people came to read: a charge, a time, an amount. There is only one per screen.</p></div>
     <div><div><diode-dots text="22 December" style="height:26px"></diode-dots></div><h3>Dots, small</h3><p>A date, a unit, a place: a few short words. Never a sentence, never a button.</p></div>
-    <div><div style="font-size:1.75rem">Phone plan</div><h3>Geist does the rest</h3><p>Titles, lists, buttons, every other amount. It has been the system font since Nothing OS 5.</p></div>
+    <div><div style="font-size:1.75rem">Power saver</div><h3>Geist does the rest</h3><p>Titles, lists, buttons, every other figure. It has been the system font since Nothing OS 5.</p></div>
   </div>
   <div id="types"></div>
 </section>
@@ -59,13 +61,13 @@
   <h2>Tiles</h2>
   <p class="lead">Four shapes on one grid. Each shows a single thing, and you should understand it without touching it.</p>
   <div class="diode-tiles wide">
-    <div class="diode-tile diode-tile--square diode-tile--now"><diode-dots text="Today"></diode-dots><div><p class="diode-title">$18.75</p><p class="diode-support">Groceries</p></div></div>
-    <div class="diode-tile diode-tile--dial"><diode-dial day="22" days="31" text="Dec" label="December 22"></diode-dial></div>
+    <div class="diode-tile diode-tile--square diode-tile--now"><diode-dots text="Outside"></diode-dots><div><p class="diode-title">18°</p><p class="diode-support">Light rain</p></div></div>
+    <div class="diode-tile diode-tile--dial"><diode-dial value="22" total="31" text="Dec" label="December 22"></diode-dial></div>
     <div class="diode-tile diode-tile--pill"><span class="diode-title">9</span><span class="diode-support">days until January</span></div>
     <button type="button" class="diode-tile diode-tile--round diode-tile--primary" aria-label="Add"><diode-icon name="plus"></diode-icon></button>
     <div class="diode-tile diode-tile--round diode-tile--now"><diode-dots text="↑" label="Sent"></diode-dots></div>
-    <div class="diode-tile diode-tile--pill"><diode-dots text="Rent paid"></diode-dots></div>
-    <button type="button" class="diode-tile diode-tile--round diode-tile--signal" aria-label="Pause spending" aria-pressed="true" id="pause"><diode-icon name="minus"></diode-icon></button>
+    <div class="diode-tile diode-tile--pill"><diode-dots text="Gate B12"></diode-dots></div>
+    <button type="button" class="diode-tile diode-tile--round diode-tile--signal" aria-label="Do not disturb" aria-pressed="true" id="silent"><diode-icon name="minus"></diode-icon></button>
     <button type="button" class="diode-tile diode-tile--round" aria-label="Undo"><diode-icon name="undo"></diode-icon></button>
   </div>
   <div class="code" data-code="tiles"></div>
@@ -76,17 +78,17 @@
   <article>
     <div class="demo page">
       <section class="diode-list">
-        <div class="diode-group"><div><span>Bills</span><span>$935</span></div><diode-meter used="93500" limit="120000"></diode-meter><p class="diode-support">$265 left of $1,200</p></div>
-        <button type="button" class="diode-row"><span>Rent</span><b>$850</b></button>
-        <button type="button" class="diode-row"><span>Transit pass</span><b>$65</b></button>
-        <button type="button" class="diode-row diode-row--todo"><span>Gifts</span><b>To fill in</b></button>
+        <div class="diode-group"><div><span>Photos</span><span>48 GB</span></div><diode-meter progress="0.75"></diode-meter><p class="diode-support">16 GB left of 64 GB</p></div>
+        <button type="button" class="diode-row"><span>Holidays</span><b>31 GB</b></button>
+        <button type="button" class="diode-row"><span>Screenshots</span><b>2.4 GB</b></button>
+        <button type="button" class="diode-row diode-row--todo"><span>Shared with me</span><b>Not counted yet</b></button>
       </section>
       <section class="diode-list">
-        <div class="diode-group"><div><span>Going out</span><span>$96.50</span></div><diode-meter used="9650" limit="8000"></diode-meter><p class="diode-error" style="padding:0">$16.50 over the $80 limit</p></div>
-        <button type="button" class="diode-row"><span>Movies</span><b>$22</b></button>
+        <div class="diode-group"><div><span>Mobile data</span><span>11 GB</span></div><diode-meter progress="1.1"></diode-meter><p class="diode-error" style="padding:0">1 GB over the 10 GB limit</p></div>
+        <button type="button" class="diode-row"><span>Videos</span><b>7.2 GB</b></button>
       </section>
     </div>
-    <div class="doc"><h3>Segmented list</h3><p>Each row is its own plate, 3 px away from the next. Large corners sit at both ends of the group, small ones inside. No lines.</p><p>The meter only appears when there is a limit. A row that has not been filled in yet says “To fill in”, not $0.</p><div class="code" data-code="lists"></div></div>
+    <div class="doc"><h3>Segmented list</h3><p>Each row is its own plate, 3 px away from the next. Large corners sit at both ends of the group, small ones inside. No lines.</p><p>The meter only appears when there is a limit. A row whose value is not known yet says so in words. It does not say 0.</p><div class="code" data-code="lists"></div></div>
   </article>
 </section>
 
@@ -94,36 +96,36 @@
   <h2>Controls</h2>
   <article>
     <div class="demo stack">
-      <button type="button" class="diode-button diode-button--primary">Add an expense</button>
-      <button type="button" class="diode-button">New group</button>
+      <button type="button" class="diode-button diode-button--primary">Start the timer</button>
+      <button type="button" class="diode-button">New alarm</button>
       <div class="row even"><button type="button" class="diode-button diode-button--quiet">Cancel</button><button type="button" class="diode-button diode-button--danger">Remove</button></div>
-      <button type="button" class="diode-button diode-button--primary" disabled>Start January</button>
+      <button type="button" class="diode-button diode-button--primary" disabled>Save</button>
     </div>
     <div class="doc"><h3>Buttons</h3><p>Always pills. The filled one is what the user came here to do: at most one per screen or sheet. A destructive action is never filled, so it does not draw the eye.</p><div class="code" data-code="buttons"></div></div>
   </article>
   <article>
     <div class="demo stack">
       <fieldset class="diode-segmented" aria-label="Period"><label><input type="radio" name="period">Week</label><label><input type="radio" name="period" checked>Month</label><label><input type="radio" name="period">Year</label></fieldset>
-      <fieldset class="diode-rounds" aria-label="End of month"><label><input type="radio" name="end"><diode-icon name="restart"></diode-icon>Start from zero</label><label><input type="radio" name="end" checked><diode-icon name="box"></diode-icon>Set aside</label><label><input type="radio" name="end"><diode-icon name="arrow-right"></diode-icon>Carry over</label></fieldset>
-      <div class="diode-list"><label class="diode-row"><span>Repeats every month</span><input type="checkbox" role="switch" class="diode-switch" checked></label><label class="diode-row"><span>Warn me when I go over</span><input type="checkbox" role="switch" class="diode-switch"></label></div>
+      <fieldset class="diode-rounds" aria-label="Repeat"><label><input type="radio" name="end"><diode-icon name="restart"></diode-icon>Every day</label><label><input type="radio" name="end" checked><diode-icon name="check"></diode-icon>Only once</label><label><input type="radio" name="end"><diode-icon name="arrow-right"></diode-icon>Next days</label></fieldset>
+      <div class="diode-list"><label class="diode-row"><span>Repeat on weekdays</span><input type="checkbox" role="switch" class="diode-switch" checked></label><label class="diode-row"><span>Vibrate only</span><input type="checkbox" role="switch" class="diode-switch"></label></div>
     </div>
-    <div class="doc"><h3>Choosing</h3><p>The segmented control picks one of two or three words: the selected segment is only slightly lighter. Rounds pick between ideas that have an icon, with their name underneath.</p><p>The switch acts right away, and the whole row is clickable.</p><div class="code" data-code="choices"></div></div>
+    <div class="doc"><h3>Choosing</h3><p>The segmented control picks one of two to four words: the selected segment is only slightly lighter. Rounds pick between ideas that have an icon, with their name underneath.</p><p>The switch acts right away, and the whole row is clickable.</p><div class="code" data-code="choices"></div></div>
   </article>
 </section>
 
 <section id="inputs">
   <h2>Inputs</h2>
   <article>
-    <div class="demo stack"><p class="diode-display" id="pad-text" role="status">$42.5</p><diode-keypad value="42.5" id="pad"></diode-keypad></div>
-    <div class="doc"><h3>Amount keypad</h3><p>It replaces the keyboard whenever money is typed, and cannot produce an invalid amount. A long press on the erase key clears everything.</p><div class="code" data-code="keypad"></div></div>
-  </article>
-  <article>
     <div class="demo page stack">
-      <div class="diode-field"><label for="group">Group name</label><input id="group" class="diode-input" placeholder="Travel" autocomplete="off" aria-invalid="true" aria-describedby="group-error"><p id="group-error" class="diode-error">Give the group a name.</p></div>
-      <fieldset class="diode-chips page-chips" aria-label="Row"><label class="diode-chip"><input type="radio" name="chip">Rent</label><label class="diode-chip"><input type="radio" name="chip" checked>Groceries</label><label class="diode-chip"><input type="radio" name="chip">Eating out</label><label class="diode-chip"><input type="radio" name="chip">Savings</label></fieldset>
-      <div class="diode-list"><label class="diode-row"><input type="checkbox" class="diode-check" checked><span>Rent</span><b>$850</b></label><label class="diode-row"><input type="checkbox" class="diode-check"><span>Transit pass</span><b>$65</b></label><label class="diode-row"><input type="checkbox" class="diode-check" checked><span>Groceries</span><b>To fill in</b></label></div>
+      <div class="diode-field"><label for="alarm">Alarm name</label><input id="alarm" class="diode-input" placeholder="Morning run" autocomplete="off" aria-invalid="true" aria-describedby="alarm-error"><p id="alarm-error" class="diode-error">Give the alarm a name.</p></div>
+      <fieldset class="diode-chips page-chips" aria-label="Room"><label class="diode-chip"><input type="radio" name="chip">Kitchen</label><label class="diode-chip"><input type="radio" name="chip" checked>Bedroom</label><label class="diode-chip"><input type="radio" name="chip">Office</label><label class="diode-chip"><input type="radio" name="chip">Garden</label></fieldset>
+      <div class="diode-list"><label class="diode-row"><input type="checkbox" class="diode-check" checked><span>Passport</span></label><label class="diode-row"><input type="checkbox" class="diode-check"><span>Charger</span><b>USB-C</b></label><label class="diode-row"><input type="checkbox" class="diode-check" checked><span>Socks</span><b>4 pairs</b></label></div>
     </div>
     <div class="doc"><h3>Field, chip, checkbox</h3><p>A field is a pill in the color of the tiles, like the search box in settings. The error says what to do, right underneath.</p><p>A chip picks one of a few. A checkbox prepares a list that a button will confirm.</p><div class="code" data-code="inputs"></div></div>
+  </article>
+  <article>
+    <div class="demo stack"><p class="diode-display" id="pad-text" role="status">$42.5</p><diode-keypad value="42.5" id="pad"></diode-keypad></div>
+    <div class="doc"><h3>Amount keypad</h3><p>Part of the money module. It replaces the keyboard whenever money is typed, and cannot produce an invalid amount. A long press on the erase key clears everything.</p><div class="code" data-code="keypad"></div></div>
   </article>
 </section>
 
@@ -131,19 +133,19 @@
   <h2>Measures</h2>
   <article>
     <div class="demo stack">
-      <div class="diode-field"><label for="spent">Spent, out of $2,400</label><input id="spent" type="range" min="0" max="2700" step="10" value="1320"></div>
-      <diode-grid id="range-grid" total="240000"></diode-grid>
+      <div class="diode-field"><label for="used">Storage used, out of 128 GB</label><input id="used" type="range" min="0" max="140" value="71"></div>
+      <diode-grid id="range-grid" total="128"></diode-grid>
       <p id="range-text" class="diode-support"></p>
     </div>
-    <div class="doc"><h3>Dot grid</h3><p>100 dots, so each is 1% of the total. What is left is lit, every expense turns some off, and the latest one is red. Go over, and the whole grid turns red.</p><div class="code" data-code="grid"></div></div>
+    <div class="doc"><h3>Dot grid</h3><p>100 dots, so each is 1% of the total. A dot is lit, dim, red or unlit: you decide what each one stands for, and the legend says it. Go over the total, and the whole grid turns red.</p><div class="code" data-code="grid"></div></div>
   </article>
   <article>
     <div class="demo split">
-      <div class="diode-field"><label for="day">Day of the month</label><input id="day" type="range" min="1" max="31" value="22"></div>
-      <diode-dial id="dial" day="22" days="31" text="Dec"></diode-dial>
-      <div class="stack-24"><div class="stack-10"><diode-meter used="93500" limit="120000"></diode-meter><p class="diode-support">$265 left of $1,200</p></div><div class="stack-10"><diode-meter used="9650" limit="8000"></diode-meter><p class="diode-error" style="padding:0">$16.50 over the $80 limit</p></div></div>
+      <div class="diode-field"><label for="step">Seconds</label><input id="step" type="range" min="0" max="60" value="35"></div>
+      <diode-dial id="dial" value="35" total="60" text="sec"></diode-dial>
+      <div class="stack-24"><div class="stack-10"><diode-meter progress="0.75"></diode-meter><p class="diode-support">16 GB left of 64 GB</p></div><div class="stack-10"><diode-meter progress="1.1"></diode-meter><p class="diode-error" style="padding:0">1 GB over the 10 GB limit</p></div></div>
     </div>
-    <div class="doc"><h3>Dial and meter</h3><p>The dial has one tick per day. The red dot is today, like the second hand on Nothing's clock.</p><p>The meter has ten segments: enough to compare, too few to look for an exact figure. The text gives that.</p><div class="code" data-code="dial"></div></div>
+    <div class="doc"><h3>Dial and meter</h3><p>The dial has one tick per step: days, hours, seconds, tracks. The red dot is the current one, like the second hand on Nothing's clock.</p><p>The meter has ten segments: enough to compare, too few to look for an exact figure. The text gives that.</p><div class="code" data-code="dial"></div></div>
   </article>
 </section>
 
@@ -155,10 +157,13 @@
 </section>
 
 <section id="example">
-  <h2>Full screen</h2>
+  <h2>Full screens</h2>
   <article class="whole">
-    <div class="phone"><iframe id="screen" src="screen.html" title="Budget screen you can use"></iframe></div>
-    <div class="doc"><h3>All together</h3><p>A real page made with the library. Add an expense, open a row to remove it, then undo.</p><p>The bottom bar floats on frosted glass because the list passes underneath. Tiles rest on the background, so they are opaque.</p><p class="diode-support">The sheet is the browser's own <code>&lt;dialog&gt;</code>: the Escape key, focus and scrim work out of the box. The data is made up.</p></div>
+    <div class="phone"><iframe id="screen" src="screens/battery.html" title="Battery screen you can use"></iframe></div>
+    <div class="doc">
+      <fieldset class="diode-segmented" id="screens" aria-label="Screen"><label><input type="radio" name="screen" value="battery" checked>Battery</label><label><input type="radio" name="screen" value="timer">Timer</label><label><input type="radio" name="screen" value="player">Music</label><label><input type="radio" name="screen" value="budget">Budget</label></fieldset>
+      <h3>Four apps, one library</h3><p id="screen-text"></p><p>Only the budget loads the money module.</p><p class="diode-support">The data is made up.</p>
+    </div>
   </article>
 </section>
 

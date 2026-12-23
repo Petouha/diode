@@ -39,16 +39,16 @@ shoot() {
 }
 open_page() { adb shell am start -W -n "$app/.MainActivity" --es page "$1" --ez light "$2" >/dev/null; sleep 1; }
 
-open_page month false
+open_page battery false
 shoot "$out/warmup.png" && rm "$out/warmup.png"
 for light in false true; do
   theme=$([ "$light" = true ] && echo light || echo dark)
-  for page in expense january tiles controls inputs measures month; do
+  for page in battery timer player expense tiles controls inputs measures budget; do
     open_page "$page" "$light"
     shoot "$out/$theme-$page.png"
   done
   adb shell input swipe 540 1700 540 400 600
   sleep 2
-  shoot "$out/$theme-month-bottom.png"
+  shoot "$out/$theme-budget-bottom.png"
 done
 adb logcat -d >"$out/logcat.txt"
