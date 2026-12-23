@@ -1,0 +1,22 @@
+name: Web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "tokens/**", "drawings/**", "scripts/**", "package.json", ".github/workflows/web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: python3 tokens/generate.py --check
+      - run: npm test
