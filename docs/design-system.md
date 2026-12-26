@@ -114,6 +114,19 @@ better. The label under the number stays within three or four letters: longer, t
 The number in the middle is the current step. `figure` replaces it when what is left matters more:
 “9 days”, “25 seconds”.
 
+### `DotColumns`: the same thing, several times
+
+Months, days, rides: one column each, side by side, to see which one stands out and pick it. The
+highest one fills the height and the others follow. They go from the oldest to the latest, and scroll.
+
+- The large figure above them gives the selected column, and the text below it says what it counts.
+- The selected column is lit, the others are dim. One that went over its limit is red, and the text says
+  so too.
+- A label of three or four letters. The caption under it is for what several columns share, like a year:
+  only on the first of them.
+
+It only exists on Android for now.
+
 ### `SegmentMeter`: how full
 
 Ten segments: enough to compare, too few to look for an exact figure. It takes a proportion, from 0 to

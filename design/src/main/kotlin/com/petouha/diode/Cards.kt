@@ -96,11 +96,11 @@ fun GroupHeader(
 }
 
 /**
- * A name and its value: a date, a duration, a setting. Tap the row to change it.
+ * A name and its value: a date, a duration, a setting. Tap the row to change it, unless [onClick] is null: it can then only be read.
  * [muted]: the value steps back, when there is nothing to read.
  */
 @Composable
-fun ValueRow(name: String, value: String, note: String = "", muted: Boolean = false, onClick: () -> Unit) {
+fun ValueRow(name: String, value: String, note: String = "", muted: Boolean = false, onClick: (() -> Unit)?) {
     PressableRow(onClick, minHeight = 60.dp) {
         Column(Modifier.weight(1f)) {
             DiodeText(name)
