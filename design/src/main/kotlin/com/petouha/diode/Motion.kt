@@ -81,8 +81,9 @@ fun DiodeValue(
     color: Color = Diode.colors.text,
     maxLines: Int = Int.MAX_VALUE,
     alignment: Alignment = Alignment.CenterStart,
+    shrinks: Boolean = false,
 ) {
-    AnimatedContent(text, modifier, { DiodeMotion.value }, alignment, label = "value") { DiodeText(it, style, color = color, maxLines = maxLines) }
+    AnimatedContent(text, modifier, { DiodeMotion.value }, alignment, label = "value") { DiodeText(it, style, color = color, maxLines = maxLines, shrinks = shrinks) }
 }
 
 /**

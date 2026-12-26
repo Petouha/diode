@@ -264,6 +264,7 @@ separate control.
 ## Figures
 
 - They are aligned to the right, in digits of equal width.
+- They are never cut: too long for a tile, a figure gets smaller.
 - A value that is not known yet says so in words: “Not counted yet”, “To fill in”. Not `0`, which would
   mean that it was counted. `muted` on `ValueRow` makes it step back.
 - The app writes them, with its own units and its own language.
