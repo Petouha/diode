@@ -336,6 +336,28 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         api: [["<input type=\"number\">", "child", "", "Between the two buttons. Its min, max and step apply."], ["input, change", "event", "", "Fired by the input, whether it was typed or stepped."], ["draw()", "method", "", "Call it after setting the value from a script."]],
       },
       {
+        id: "calendar", name: "Dot calendar", isNew: true, webOnly: true,
+        text: "A month, one dot per day. The chosen day is lit, today is red.",
+        thumb: `<diode-calendar value="2026-12-22" marks="2026-12-03 2026-12-10 2026-12-17" style="width:270px"></diode-calendar>`,
+        examples: [
+          { width: 330, html: `<diode-calendar id="day" value="2026-12-22" marks="2026-12-03 2026-12-10 2026-12-17"></diode-calendar>
+<p class="diode-support" id="day-text" role="status">2026-12-22</p>`,
+            run() {
+              document.querySelector("#day").addEventListener("change", (event) => {
+                document.querySelector("#day-text").textContent = event.detail.value;
+              });
+            } },
+          { title: "With limits", text: "Days outside them cannot be chosen, and the arrows stop there.", width: 330,
+            html: `<diode-calendar value="2026-12-22" min="2026-12-14" max="2027-01-15"></diode-calendar>` },
+          { title: "In another language", text: "The names of days and months follow the lang of the page, or of any parent.", width: 330,
+            html: `<div lang="fr">
+  <diode-calendar month="2027-02" previous="Mois précédent" next="Mois suivant"></diode-calendar>
+</div>` },
+        ],
+        api: [["value", "attribute", "\"\"", "The chosen day, as 2026-12-22."], ["month", "attribute", "that of the value, or today", "The month it shows, as 2026-12."], ["marks", "attribute", "\"\"", "Days that hold something, separated by spaces."], ["min, max", "attribute", "\"\"", "The first and last days that can be chosen."], ["start", "attribute", "1", "The first day of the week: 1 for Monday, 0 for Sunday."], ["previous, next", "attribute", "in English", "The spoken names of the two arrows."], ["change", "event", "", "Its detail holds { value }."]],
+        rules: ["Say what the marks stand for, near the calendar.", "The arrow keys move by a day or a week, Page Up and Page Down by a month."],
+      },
+      {
         id: "keypad", name: "Amount keypad",
         text: "Replaces the keyboard whenever money is typed, and cannot produce an invalid amount. In the money module.",
         thumb: `<p class="diode-display">$42.5</p>`,
@@ -473,6 +495,56 @@ ${months.map((m, i) => column(m, m[0] === "Dec", i ? "" : "2026")).join("\n")}
 )
 DotColumn(label: String, share: Float, description: String, caption: String = "", over: Boolean = false)`,
         rules: ["From the oldest to the latest.", "Going over is also said in words."],
+      },
+      {
+        id: "curve", name: "Dot curve", isNew: true, webOnly: true,
+        text: "How something went: one column of dots per value, from the oldest to the latest.",
+        thumb: `<diode-curve now values="2 3 3 5 6 5 7 8 7 5 4 5 6 8 9 8" style="width:210px"></diode-curve>`,
+        examples: [
+          { html: `<p class="diode-title">18°</p>
+<diode-curve now values="9 8 8 7 7 8 10 12 14 16 17 19 20 21 21 20 19 18" label="From 9° at midnight to 21° at 2 pm, 18° now"></diode-curve>
+<p class="diode-support">Since midnight, one column per hour</p>` },
+          { title: "When the values change", text: "The new curve arrives from left to right.", html: `<diode-curve id="pulse" max="10" values="2 4 3 6 8 7 5 6 9 7 4 3 5 6 8 6"></diode-curve>
+<button type="button" class="diode-button" id="other">Another day</button>`,
+            run() {
+              const days = ["6 7 5 4 2 3 5 8 9 9 7 6 4 5 3 2", "2 4 3 6 8 7 5 6 9 7 4 3 5 6 8 6"];
+              let day = 0;
+              document.querySelector("#other").addEventListener("click", () => {
+                document.querySelector("#pulse").values = days[day++ % 2];
+              });
+            } },
+        ],
+        api: [["values", "attribute", "\"\"", "Numbers separated by spaces, up to about 30."], ["now", "attribute", "", "Turns the last one red."], ["min", "attribute", "0", "The value at the bottom."], ["max", "attribute", "the highest", "The value at the top."], ["rows", "attribute", "9", "How many dots high."], ["label", "attribute", "the values", "What a screen reader says."]],
+        rules: ["It shows a shape, not exact values: write the one that matters beside it.", "To pick a period, use dot columns."],
+      },
+      {
+        id: "countdown", name: "Countdown", isNew: true, webOnly: true,
+        text: "The time left, in large dots and on a grid. At zero, a wave of light crosses it.",
+        thumb: `<diode-dots text="24:59" style="height:44px"></diode-dots>`,
+        examples: [
+          { html: `<diode-countdown id="focus" total="1500" left="925"></diode-countdown>
+<button type="button" class="diode-button diode-button--primary" id="focus-run">Start</button>`,
+            run() {
+              const focus = document.querySelector("#focus");
+              const button = document.querySelector("#focus-run");
+              button.addEventListener("click", () => {
+                focus.running = !focus.running;
+                button.textContent = focus.running ? "Pause" : "Start";
+              });
+            } },
+          { title: "At zero", text: "Five seconds, to see the end.",
+            html: `<diode-countdown id="short" total="5"></diode-countdown>
+<button type="button" class="diode-button" id="short-run">Start</button>`,
+            run() {
+              const short = document.querySelector("#short");
+              document.querySelector("#short-run").addEventListener("click", () => {
+                short.left = short.total;
+                short.running = true;
+              });
+            } },
+        ],
+        api: [["total", "attribute", "0", "The whole duration, in seconds."], ["left", "attribute", "the total", "What is left. Can be set at any time."], ["running", "attribute", "", "Present, it counts. Remove it to pause."], ["label", "attribute", "\"\"", "Spoken before the time left."], ["tick", "event", "", "Every second. Its detail holds { left }."], ["end", "event", "", "At zero."]],
+        rules: ["It follows the clock: a tab left in the background stays right.", "Say in words what happens at zero."],
       },
       {
         id: "dial", name: "Dial",

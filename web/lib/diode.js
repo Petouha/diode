@@ -5,30 +5,83 @@ const SUPPORT_REM = tokens.type.support.size / 16;
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-function dotsSvg(text, attributes = "") {
+/** Where the dots of a text go: `[x, y]` for each, and its width. */
+function dotCells(text) {
   let x = 0;
-  let circles = "";
+  const cells = [];
   for (const char of String(text).toUpperCase()) {
     const rows = dotGlyphs[/\s/.test(char) ? " " : char] ?? dotGlyphs[" "];
     // An accent sticks out above the line, a cedilla below it.
     const lift = rows.length > 7 && char !== "Ç" ? 2 : 0;
-    rows.forEach((row, y) => {
-      [...row].forEach((cell, i) => {
-        if (cell === "#") circles += `<circle cx="${x + i + 0.5}" cy="${y - lift + 0.5}" r=".47"/>`;
-      });
-    });
+    rows.forEach((row, y) => [...row].forEach((cell, i) => { if (cell === "#") cells.push([x + i, y - lift]); }));
     x += rows[0].length + 1;
   }
-  return `<svg ${attributes} viewBox="0 0 ${Math.max(1, x - 1)} 7" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${circles}</svg>`;
+  return { cells, width: Math.max(1, x - 1) };
 }
 
-/** `<diode-dots text="22 Dec">`: a dot label. Add `large` for the figure the screen exists for. */
+const dotCircle = ([x, y]) => `<circle cx="${x + 0.5}" cy="${y + 0.5}" r=".47"/>`;
+
+function dotsSvg(text, attributes = "") {
+  const { cells, width } = dotCells(text);
+  return `<svg ${attributes} viewBox="0 0 ${width} 7" preserveAspectRatio="xMinYMid meet" aria-hidden="true">${cells.map(dotCircle).join("")}</svg>`;
+}
+
+// The curve of every movement: starts fast, settles gently. The same as in DiodeMotion on Android.
+const EASE = "cubic-bezier(.23, 1, .32, 1)";
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Brings an element in from the side it belongs to: `from` is 1 for the right, -1 for the left. */
+function slideIn(element, from) {
+  const translate = calm() ? "0" : `${from * 16}px`;
+  element.animate([{ opacity: 0, translate }, { opacity: 1, translate: "0" }], { duration: 220, easing: EASE });
+}
+
+/**
+ * `<diode-dots text="22 Dec">`: a dot label. Add `large` for the figure the screen exists for.
+ * When the text changes, the dots the two texts share stay lit: only the others go dark or light up.
+ */
 export class DiodeDots extends DiodeElement {
   static props = { text: String, label: String };
+  #lit = new Map();
+  #text = null;
 
   draw() {
-    this.innerHTML = dotsSvg(this.text);
-    this.describe(this.label || this.text);
+    const { text } = this;
+    this.describe(this.label || text);
+    if (text === this.#text) return;
+    if (this.#text === null) {
+      this.innerHTML = dotsSvg(text);
+      const { cells } = dotCells(text);
+      this.#lit = new Map(cells.map((cell, i) => [String(cell), this.firstElementChild.children[i]]));
+    } else {
+      this.#change(text);
+    }
+    this.#text = text;
+  }
+
+  #change(text) {
+    const svg = this.firstElementChild;
+    const { cells, width } = dotCells(text);
+    const next = new Map();
+    const still = calm();
+    svg.setAttribute("viewBox", `0 0 ${width} 7`);
+    for (const cell of cells) {
+      const key = String(cell);
+      let dot = this.#lit.get(key);
+      if (!dot) {
+        svg.insertAdjacentHTML("beforeend", dotCircle(cell));
+        dot = svg.lastElementChild;
+        // Left to right, the way we read.
+        const delay = still ? 0 : (cell[0] / width) * 140;
+        dot.animate([{ opacity: 0, scale: still ? 1 : 0.5 }, { opacity: 1, scale: 1 }], { duration: 220, delay, easing: EASE, fill: "backwards" });
+      }
+      next.set(key, dot);
+    }
+    for (const [key, dot] of this.#lit) {
+      if (next.has(key)) continue;
+      dot.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: EASE, fill: "forwards" }).finished.then(() => dot.remove(), () => dot.remove());
+    }
+    this.#lit = next;
   }
 }
 
@@ -106,6 +159,9 @@ export class DiodeMeter extends DiodeElement {
 export class DiodeDial extends DiodeElement {
   static props = { value: Number, total: Number, figure: String, text: String, label: String };
 
+  #drawn = "";
+  #turn = 0;
+
   draw() {
     const { value, text } = this;
     const total = this.total || 60;
@@ -113,15 +169,30 @@ export class DiodeDial extends DiodeElement {
       const angle = (i / total) * 2 * Math.PI - Math.PI / 2;
       return [50 + radius * Math.cos(angle), 50 + radius * Math.sin(angle)].map((n) => n.toFixed(2));
     };
-    const ticks = Array.from({ length: total }, (_, i) => {
-      const current = i + 1 === value;
-      const [x1, y1] = at(i, current ? 39 : 42);
-      const [x2, y2] = at(i, 46);
-      return `<line ${current ? "data-current" : i + 1 < value ? "data-past" : ""} x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-    }).join("");
-    const [cx, cy] = at(value - 1, 31);
-    const dot = value >= 1 && value <= total ? `<circle data-now cx="${cx}" cy="${cy}" r="3.6"/>` : "";
-    this.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ticks}${dot}<text x="49.5" y="58">${escape(this.figure || value)}</text>${dotsSvg(text, 'x="35" y="64" width="30" height="7"').replace("xMinYMid", "xMidYMid")}</svg>`;
+    // Ticks stay in place and change state, so that the red dot can travel from one to the next.
+    if (this.#drawn !== `${total} ${text}`) {
+      const ticks = Array.from({ length: total }, (_, i) => {
+        const [x, y] = at(i, 46);
+        return `<line x2="${x}" y2="${y}"/>`;
+      }).join("");
+      this.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><g>${ticks}</g><g data-hand><circle data-now cx="50" cy="19" r="3.6"/></g><text x="49.5" y="58"></text>${dotsSvg(text, 'x="35" y="64" width="30" height="7"').replace("xMinYMid", "xMidYMid")}</svg>`;
+      this.#drawn = `${total} ${text}`;
+      this.#turn = 0;
+    }
+    const [ticks, hand, figure] = this.firstElementChild.children;
+    [...ticks.children].forEach((tick, i) => {
+      const [x, y] = at(i, i + 1 === value ? 39 : 42);
+      tick.setAttribute("x1", x);
+      tick.setAttribute("y1", y);
+      tick.toggleAttribute("data-current", i + 1 === value);
+      tick.toggleAttribute("data-past", i + 1 < value);
+    });
+    const started = value >= 1 && value <= total;
+    hand.toggleAttribute("data-off", !started);
+    // The shortest way round: from the last step to the first, it goes on forward.
+    if (started) this.#turn += (((((value - 1) / total) * 360 - this.#turn) % 360) + 540) % 360 - 180;
+    hand.style.rotate = `${this.#turn}deg`;
+    figure.textContent = this.figure || value;
     this.describe(this.label || `${this.figure || value} ${text}`);
   }
 }
@@ -162,7 +233,7 @@ export class DiodeColumn extends DiodeElement {
     if (!this.firstElementChild) {
       const circles = Array.from({ length: COLUMN_WIDE * COLUMN_HIGH }, (_, i) =>
         // From the bottom up, like something that fills.
-        `<circle cx="${(i % COLUMN_WIDE) + 0.5}" cy="${COLUMN_HIGH - Math.floor(i / COLUMN_WIDE) - 0.5}" r=".4"/>`);
+        `<circle cx="${(i % COLUMN_WIDE) + 0.5}" cy="${COLUMN_HIGH - Math.floor(i / COLUMN_WIDE) - 0.5}" r=".4" style="--i:${i}"/>`);
       this.innerHTML = `<svg viewBox="0 0 ${COLUMN_WIDE} ${COLUMN_HIGH}">${circles.join("")}</svg><div></div><div></div>`;
     }
     const [dots, label, caption] = this.children;
@@ -373,8 +444,12 @@ export class DiodeTabs extends DiodeElement {
       to = (keys[event.key] + tabs.length) % tabs.length;
       tabs[to].focus();
     }
-    if (to === this.index) return;
+    const before = this.index;
+    if (to === before) return;
     this.index = to;
+    // With the keyboard, tabs go by fast: the panel is simply there.
+    const panel = document.getElementById(tabs[to].getAttribute("aria-controls"));
+    if (event.type === "click" && event.detail && panel) slideIn(panel, Math.sign(to - before));
     this.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { index: to } }));
   }
 
@@ -396,6 +471,230 @@ export class DiodeTabs extends DiodeElement {
   }
 }
 
+const isoDate = (year, month, day) => new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
+const today = () => {
+  const now = new Date();
+  return isoDate(now.getFullYear(), now.getMonth(), now.getDate());
+};
+
+/** The 42 days that a page of the calendar holds, as “2026-12-22”. `month` goes from 1 to 12, `start` is 1 for Monday, 0 for Sunday. */
+export function monthDays(year, month, start = 1) {
+  const before = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() - start + 7) % 7;
+  return Array.from({ length: 42 }, (_, i) => isoDate(year, month - 1, 1 - before + i));
+}
+
+/**
+ * `<diode-calendar value="2026-12-22" marks="2026-12-03 2026-12-24">`: a month, one dot per day.
+ * The chosen day is lit, today is red, the `marks` are dim. `min` and `max` are the first and last days that can be chosen.
+ * `month` ("2026-12") is the one it shows. `start="0"` begins weeks on Sunday. Names of days and months follow the `lang` of the page.
+ * `previous` and `next` are what a screen reader says for the two arrows. Fires `change`; `event.detail.value` is the day.
+ */
+export class DiodeCalendar extends DiodeElement {
+  static props = { value: String, month: String, marks: String, min: String, max: String, start: String, previous: String, next: String };
+  #focused = "";
+
+  connectedCallback() {
+    super.connectedCallback();
+    for (const type of ["click", "keydown"]) this.addEventListener(type, this);
+  }
+
+  disconnectedCallback() {
+    for (const type of ["click", "keydown"]) this.removeEventListener(type, this);
+  }
+
+  get #shown() {
+    return this.month || (this.value || today()).slice(0, 7);
+  }
+
+  #turn(by) {
+    const [year, month] = this.#shown.split("-").map(Number);
+    this.month = isoDate(year, month - 1 + by, 1).slice(0, 7);
+  }
+
+  handleEvent(event) {
+    const button = event.target.closest?.("button");
+    if (!button) return;
+    const { day, turn } = button.dataset;
+    if (event.type === "click") {
+      if (turn) {
+        this.#turn(Number(turn));
+        slideIn(this.querySelector("[data-days]"), Number(turn));
+      } else if (day) {
+        this.#focused = day;
+        this.value = day;
+        this.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { value: day } }));
+      }
+      return;
+    }
+    if (!day) return;
+    const [year, month, date] = day.split("-").map(Number);
+    const to = {
+      ArrowLeft: () => isoDate(year, month - 1, date - 1),
+      ArrowRight: () => isoDate(year, month - 1, date + 1),
+      ArrowUp: () => isoDate(year, month - 1, date - 7),
+      ArrowDown: () => isoDate(year, month - 1, date + 7),
+      // The 31st goes to the last day of a shorter month.
+      PageUp: () => isoDate(year, month - 2, Math.min(date, new Date(Date.UTC(year, month - 1, 0)).getUTCDate())),
+      PageDown: () => isoDate(year, month, Math.min(date, new Date(Date.UTC(year, month + 1, 0)).getUTCDate())),
+    }[event.key]?.();
+    if (!to) return;
+    event.preventDefault();
+    if ((this.min && to < this.min) || (this.max && to > this.max)) return;
+    this.#focused = to;
+    this.month = to.slice(0, 7);
+    this.draw();
+    this.querySelector(`[data-day="${to}"]:not(:disabled)`)?.focus();
+  }
+
+  draw() {
+    const start = Number(this.start || 1);
+    const shown = this.#shown;
+    const [year, month] = shown.split("-").map(Number);
+    const days = monthDays(year, month, start);
+    const lang = this.closest("[lang]")?.lang || undefined;
+    const write = (day, options) => new Intl.DateTimeFormat(lang, { timeZone: "UTC", ...options }).format(new Date(day));
+    // Days stay in place and change state: this is what lets the wave through.
+    if (!this.firstElementChild) {
+      const arrow = (turn, icon) => `<button type="button" class="diode-icon-button diode-icon-button--quiet" data-turn="${turn}"><diode-icon name="${icon}"></diode-icon></button>`;
+      this.innerHTML = `<header><div aria-live="polite"><span></span><div aria-hidden="true"></div></div>${arrow(-1, "chevron-left")}${arrow(1, "chevron-right")}</header><div data-week aria-hidden="true">${"<span></span>".repeat(7)}</div><div data-days>${days.map((_, i) => `<button type="button" style="--i:${i}"></button>`).join("")}</div>`;
+    }
+    const [header, week, grid] = this.children;
+    const [title, previous, next] = header.children;
+    title.firstElementChild.textContent = write(`${shown}-01`, { month: "long", year: "numeric" });
+    title.lastElementChild.innerHTML = columnLabel(write(`${shown}-01`, { month: "short", year: "numeric" }));
+    previous.setAttribute("aria-label", this.previous || "Previous month");
+    next.setAttribute("aria-label", this.next || "Next month");
+    previous.disabled = Boolean(this.min) && isoDate(year, month - 1, 0) < this.min;
+    next.disabled = Boolean(this.max) && isoDate(year, month, 1) > this.max;
+    [...week.children].forEach((name, i) => { name.textContent = write(days[i], { weekday: "narrow" }); });
+    const inside = (day) => day.startsWith(shown);
+    const open = (day) => inside(day) && !(this.min && day < this.min) && !(this.max && day > this.max);
+    const marks = new Set(this.marks.split(/\s+/));
+    const now = today();
+    const reachable = [this.#focused, this.value, now, days.find(open)].find((day) => day && open(day));
+    [...grid.children].forEach((button, i) => {
+      const day = days[i];
+      button.dataset.day = day;
+      button.textContent = Number(day.slice(8));
+      button.toggleAttribute("data-out", !inside(day));
+      button.toggleAttribute("data-now", day === now);
+      button.toggleAttribute("data-mark", marks.has(day));
+      button.disabled = !open(day);
+      button.tabIndex = day === reachable ? 0 : -1;
+      button.setAttribute("aria-pressed", day === this.value);
+      button.setAttribute("aria-label", write(day, { weekday: "long", day: "numeric", month: "long" }));
+      if (day === now) button.setAttribute("aria-current", "date");
+      else button.removeAttribute("aria-current");
+    });
+  }
+}
+
+/**
+ * `<diode-curve values="3 5 4 8 6">`: how something went, one column of dots per value, from the oldest to the latest.
+ * `now` turns the last one red. The curve goes from `min`, 0 by default, to `max`, the highest value by default, over `rows` dots.
+ * `label` is what a screen reader says. Without it, the values.
+ */
+export class DiodeCurve extends DiodeElement {
+  static props = { values: String, min: Number, max: Number, rows: Number, now: Boolean, label: String };
+
+  draw() {
+    const values = this.values.split(/[\s,]+/).filter(Boolean).map(Number);
+    const rows = this.rows || 9;
+    const { min } = this;
+    const max = this.max || Math.max(...values, min + 1e-9);
+    const box = `0 0 ${Math.max(1, values.length)} ${rows}`;
+    if (this.firstElementChild?.getAttribute("viewBox") !== box) {
+      const circles = values.flatMap((_, x) => Array.from({ length: rows }, (_, y) => `<circle cx="${x + 0.5}" cy="${rows - y - 0.5}" r=".36" style="--i:${x}"/>`));
+      this.innerHTML = `<svg viewBox="${box}" aria-hidden="true">${circles.join("")}</svg>`;
+    }
+    [...this.firstElementChild.children].forEach((dot, i) => {
+      const [x, y] = [Math.floor(i / rows), i % rows];
+      const top = Math.round(Math.min(1, Math.max(0, (values[x] - min) / (max - min))) * (rows - 1));
+      const lit = this.now && x === values.length - 1 ? "signal" : "lit";
+      dot.dataset.tone = y === top ? lit : y < top ? "dim" : "unlit";
+    });
+    this.describe(this.label || values.join(", "));
+  }
+}
+
+const clock = (seconds) => {
+  const [h, m, s] = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+  const two = (n) => String(n).padStart(2, "0");
+  return h ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
+};
+
+/**
+ * `<diode-countdown total="1500" running>`: the time left, in seconds, in large dots and on a grid.
+ * `left` is where it stands, `total` by default. Set or remove `running` to start or pause it.
+ * It follows the clock, so it stays right in a tab left in the background. Fires `tick` every second and `end` at zero.
+ */
+export class DiodeCountdown extends DiodeElement {
+  static props = { total: Number, left: Number, running: Boolean, label: String };
+  #timer = 0;
+  #zero = 0;
+  #own = false;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.#follow();
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.#timer);
+  }
+
+  attributeChangedCallback(name, before, after) {
+    super.attributeChangedCallback(name, before, after);
+    if (this.isConnected && before !== after && !this.#own && name !== "label") this.#follow();
+  }
+
+  get #left() {
+    return this.hasAttribute("left") ? Math.max(0, this.left) : this.total;
+  }
+
+  #follow() {
+    clearTimeout(this.#timer);
+    if (!this.running) return;
+    this.#zero = Date.now() + this.#left * 1000;
+    this.#wait();
+  }
+
+  #wait() {
+    this.#timer = setTimeout(() => this.#tick(), ((this.#zero - Date.now()) % 1000) || 1000);
+  }
+
+  #tick() {
+    const left = Math.max(0, Math.round((this.#zero - Date.now()) / 1000));
+    this.#own = true;
+    this.left = left;
+    if (!left) this.running = false;
+    this.#own = false;
+    this.dispatchEvent(new CustomEvent("tick", { bubbles: true, detail: { left } }));
+    // A listener may have paused it, or started it again.
+    if (!left) this.dispatchEvent(new CustomEvent("end", { bubbles: true }));
+    else if (this.running && this.isConnected) {
+      clearTimeout(this.#timer);
+      this.#wait();
+    }
+  }
+
+  draw() {
+    if (!this.firstElementChild) this.innerHTML = "<diode-dots large></diode-dots><diode-grid></diode-grid>";
+    const [figure, grid] = this.children;
+    const left = this.#left;
+    figure.text = clock(left);
+    Object.assign(grid, { total: this.total, unlit: this.total - left, signal: left ? 1 : 0 });
+    for (const part of this.children) part.setAttribute("aria-hidden", "true");
+    // The rare moment: a wave of light crosses the grid when it reaches zero.
+    this.toggleAttribute("data-done", !left && this.total > 0);
+    this.setAttribute("role", "timer");
+    this.setAttribute("aria-label", `${this.label} ${clock(left)}`.trim());
+  }
+}
+
+DiodeCalendar.define("diode-calendar");
+DiodeCurve.define("diode-curve");
+DiodeCountdown.define("diode-countdown");
 DiodeSlider.define("diode-slider");
 DiodeStepper.define("diode-stepper");
 DiodeTabs.define("diode-tabs");

@@ -56,6 +56,23 @@ const componentPage = (c) => {
   ${c.android ? `<h3>Android</h3>${codeBlock({ Android: c.android })}` : ""}${c.webOnly ? "<h3>Android</h3><p>Not on Android yet.</p>" : ""}`;
 };
 
+const MOTION = {
+  html: `<diode-dots large id="figure" text="37%"></diode-dots>
+<diode-grid id="grid" total="100" unlit="63"></diode-grid>
+<diode-meter id="meter" progress="0.37"></diode-meter>
+<button type="button" class="diode-button" id="change">Change it</button>`,
+  run() {
+    const values = [82, 15, 64, 37];
+    let turn = 0;
+    document.querySelector("#change").addEventListener("click", () => {
+      const value = values[turn++ % values.length];
+      document.querySelector("#figure").text = `${value}%`;
+      document.querySelector("#grid").unlit = 100 - value;
+      document.querySelector("#meter").progress = value / 100;
+    });
+  },
+};
+let charged = false;
 const INSTALL_WEB = `npm install github:Petouha/diode`;
 const start = [
   {
@@ -65,7 +82,7 @@ const start = [
       <div class="inline"><a class="diode-button diode-button--primary" href="#components">Browse components</a><a class="diode-button" href="#installation">Install</a></div></div>
       <form class="show">
         <div class="diode-tiles">
-          <section class="diode-tile diode-tile--banner"><diode-dots large text="37%"></diode-dots><p class="diode-body">about 9 hours left</p><diode-grid total="100" unlit="59" signal="4" label="37% left"></diode-grid><ul class="diode-legend"><li><i></i>Left</li><li><i data-tone="signal"></i>Last hour</li><li><i data-tone="unlit"></i>Used</li></ul></section>
+          <section class="diode-tile diode-tile--banner" id="site-hero"><diode-dots large text="37%"></diode-dots><p class="diode-body">about 9 hours left</p><diode-grid total="100" unlit="59" signal="4" label="37% left"></diode-grid><ul class="diode-legend"><li><i></i>Left</li><li><i data-tone="signal"></i>Last hour</li><li><i data-tone="unlit"></i>Used</li></ul></section>
           <div class="diode-tile diode-tile--dial"><diode-dial value="22" total="31" text="Dec" label="December 22"></diode-dial></div>
           <div class="diode-tile diode-tile--square diode-tile--now"><diode-dots text="Outside"></diode-dots><div><p class="diode-title">18°</p><p class="diode-support">Light rain</p></div></div>
         </div>
@@ -76,6 +93,18 @@ const start = [
           <button type="button" class="diode-button diode-button--primary">Start the timer</button>
         </div>
       </form>`,
+    // Once per visit: the battery charges up, dot after dot.
+    run() {
+      if (charged || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      charged = true;
+      const [figure, , grid] = $("#site-hero").children;
+      figure.text = "0%";
+      Object.assign(grid, { unlit: 100, signal: 0 });
+      setTimeout(() => {
+        figure.text = "37%";
+        Object.assign(grid, { unlit: 59, signal: 4 });
+      }, 250);
+    },
   },
   {
     id: "installation", name: "Installation",
@@ -105,6 +134,24 @@ project(":design").projectDir = file("../diode/design")` })}${codeBlock({ "build
     id: "typography", name: "Typography",
     html: () => `<h1>Typography</h1><p class="lead">Geist to read. Dots for the figure of the screen and for small labels.</p>
       <div class="types">${Object.entries(tokens.type).map(([name, t]) => `<div><p class="diode-${name}">${{ display: "18°", title: "Battery", heading: "Photos", body: "Power saver", support: "16 GB left of 64 GB", mono: "New alarm" }[name]}</p><p><code>.diode-${name}</code> ${t.size}/${t.line}. ${escape(t.description)}</p></div>`).join("")}</div>`,
+  },
+  {
+    id: "motion", name: "Motion",
+    html: () => `<h1>Motion</h1><p class="lead">A movement answers a gesture, or shows what changed. Dots light up and go dark: they do not fly around.</p>
+      ${example(MOTION)}
+      <h2>What moves</h2>${table(["What", "How", "Time"], [
+        ["Dot text", "Only the dots that differ go dark or light up, from left to right.", "220 ms"],
+        ["Dot grid, curve, columns", "The change spreads from dot to dot.", "300 ms"],
+        ["Dial", "The red dot travels to its new step.", "280 ms"],
+        ["Segmented control", "The pill slides to the chosen segment.", "220 ms"],
+        ["Tabs, calendar", "The next page comes from the side it is on.", "220 ms"],
+        ["Buttons, tiles", "They shrink a little under the finger. No bounce.", "160 ms"],
+        ["Sheet", "It rises, and follows the finger that pulls it down.", "350 ms"],
+        ["Countdown", "At zero only, a wave of light crosses the grid.", "once"],
+      ])}
+      <h2>What does not</h2><ul><li>Anything people type in.</li><li>What the keyboard triggers in tabs: it goes by too fast.</li><li>A screen that opens: it arrives already filled in.</li></ul>
+      <h2>Reduced motion</h2><p>When the system asks for less motion, nothing slides or shrinks any more. Changes stay visible, without the movement.</p>`,
+    run: () => MOTION.run(),
   },
   {
     id: "icons", name: "Icons",

@@ -311,10 +311,13 @@ A movement answers a gesture and shows what changed.
 - Nothing is animated where people type: they do it fast and often.
 - A control changes in 140 ms, a step in 220, a screen in 280. Beyond that, people wait. The values
   are in `DiodeMotion`.
+- In a segmented control, the pill slides to the chosen segment. The next month of a calendar and the next tab
+  come from the side they are on.
 - Under a finger, a control shrinks a little, then comes back. No bounce.
 - A sheet follows the finger that pulls it down. Past a third of its height, or thrown, it closes.
 - Nothing moves on its own, except what is really running: a timer, a track. A screen arrives already
-  filled in. A rare moment can deserve better: a new month, a finished album.
+  filled in. A rare moment can deserve better: a new month, a finished album, a countdown at
+  zero.
 - When the phone turns animations off, Compose skips them: no state may depend on the end of an
   animation.
 
@@ -348,12 +351,12 @@ white to black, and so do the lit dots. States keep their meaning and their orde
 | tiles | `TileGrid`, `Tile`, `FigureTile`, `PillTile`, `RoundTile` | `.diode-tiles`, `.diode-tile--square`, `--dial`, `--pill`, `--round`, `--banner` |
 | a figure that shrinks to fit | `DiodeText(shrinks = true)`, `FigureTile` | `<diode-fit>` |
 | dots and icons | `DotText`, `DiodeIcon` | `<diode-dots>`, `<diode-icon>` |
-| measures | `Dial`, `DotGrid`, `DotColumns`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>` |
+| measures | `Dial`, `DotGrid`, `DotColumns`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>`; web only: `<diode-curve>`, `<diode-countdown>` |
 | lists | `DiodeCard`, `GroupHeader`, `ValueRow`, `AddRow`, `DiodeCheckRow` | `.diode-list`, `.diode-group`, `.diode-row` |
 | buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `.diode-icon-button`; web only: `--small`, `--large`, `aria-busy` |
 | tabs | not yet | `<diode-tabs>` |
 | choices | `SegmentedControl`, `RoundChoice`, `DiodeChip`, `DiodeSwitchRow` | `.diode-segmented`, `.diode-rounds`, `.diode-chip`, `.diode-switch`, `.diode-check` |
-| inputs | `DiodeTextField` | `.diode-field`, `.diode-input`; web only: `.diode-select`, `<diode-slider>`, `<diode-stepper>`, on a `<textarea>` |
+| inputs | `DiodeTextField` | `.diode-field`, `.diode-input`; web only: `.diode-select`, `<diode-slider>`, `<diode-stepper>`, `<diode-calendar>`, on a `<textarea>` |
 | what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo`; web only: `toast()` |
 | money, apart | `Money`, `AmountKeypad` | `money.js`, `<diode-keypad>` |
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
-import { allocateDots, columnDots, iconNames } from "../lib/diode.js";
+import { allocateDots, columnDots, iconNames, monthDays } from "../lib/diode.js";
 import { digits, format, parse, setMoneyStyle, typeAmount } from "../lib/money.js";
 import { dotGlyphs, tokens } from "../lib/tokens.js";
 
@@ -28,6 +28,15 @@ test("every icon of Android exists on the web", () => {
     const web = name.trim().replace(/(?!^)[A-Z]/g, "-$&").toLowerCase();
     assert.ok(iconNames.includes(web), web);
   }
+});
+
+test("a month starts on the right day of the week", () => {
+  assert.equal(monthDays(2026, 12)[0], "2026-11-30");
+  assert.equal(monthDays(2026, 12, 0)[0], "2026-11-29");
+  // February 2027 starts on a Monday, and January follows December.
+  assert.equal(monthDays(2027, 2)[0], "2027-02-01");
+  assert.equal(monthDays(2026, 12)[41], "2027-01-10");
+  assert.equal(monthDays(2028, 2).filter((day) => day.startsWith("2028-02")).length, 29);
 });
 
 test("shows cents only when there are some", () => {

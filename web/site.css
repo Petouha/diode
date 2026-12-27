@@ -80,4 +80,5 @@ main > footer { display: flex; justify-content: space-between; gap: 12px; margin
   td:not(:first-child, :last-child)::before { content: attr(data-l) ": "; }
 }
 .card .diode-columns { zoom: .8; }
-@media (max-width: 640px) { .card form { height: 172px; } .card .diode-columns { zoom: .65; } }
+.card diode-calendar { flex: none; zoom: .48; }
+@media (max-width: 640px) { .card form { height: 172px; } .card .diode-columns { zoom: .65; } .card diode-calendar { zoom: .38; } }
