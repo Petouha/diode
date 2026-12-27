@@ -26,11 +26,12 @@ match the source. The tests also check contrast in both themes.
 
 ## Add a component
 
-1. Make sure a real screen needs it, and that a second kind of app could use it. Name it after what it
+1. Make sure several kinds of apps could use it. Name it after what it
    looks like or does, not after what your app puts in it: `Dial`, not `MonthDial`.
 2. Write it in `design/` for Android, in `web/lib/` for the web, or both. No color outside the
    tokens, and no text the app cannot replace.
-3. Show it in the catalogue or on the site.
+3. Show it in the catalogue, or on the site with an entry in `web/components.js`: its page, the menu
+   and the search come from there.
 4. Add it to the table in the design system page, with its rule if it has one: what to do, and why.
 
 Code taken from elsewhere keeps its notice in the file and its license in `docs/licenses/`. Code

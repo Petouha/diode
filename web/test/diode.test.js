@@ -22,6 +22,14 @@ test("the module imports without a browser", () => {
   assert.ok(iconNames.includes("plus"));
 });
 
+test("every icon of Android exists on the web", () => {
+  const kotlin = readFileSync(new URL("../../design/src/main/kotlin/com/petouha/diode/Icons.kt", import.meta.url), "utf8");
+  for (const name of kotlin.match(/enum class DiodeGlyph \{([^}]+)\}/)[1].split(",")) {
+    const web = name.trim().replace(/(?!^)[A-Z]/g, "-$&").toLowerCase();
+    assert.ok(iconNames.includes(web), web);
+  }
+});
+
 test("shows cents only when there are some", () => {
   assert.equal(format(60000), "$600");
   assert.equal(format(2350), "$23.50");

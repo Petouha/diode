@@ -350,10 +350,11 @@ white to black, and so do the lit dots. States keep their meaning and their orde
 | dots and icons | `DotText`, `DiodeIcon` | `<diode-dots>`, `<diode-icon>` |
 | measures | `Dial`, `DotGrid`, `DotColumns`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>` |
 | lists | `DiodeCard`, `GroupHeader`, `ValueRow`, `AddRow`, `DiodeCheckRow` | `.diode-list`, `.diode-group`, `.diode-row` |
-| buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `.diode-icon-button` |
+| buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `.diode-icon-button`; web only: `--small`, `--large`, `aria-busy` |
+| tabs | not yet | `<diode-tabs>` |
 | choices | `SegmentedControl`, `RoundChoice`, `DiodeChip`, `DiodeSwitchRow` | `.diode-segmented`, `.diode-rounds`, `.diode-chip`, `.diode-switch`, `.diode-check` |
-| inputs | `DiodeTextField` | `.diode-field`, `.diode-input` |
-| what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo` |
+| inputs | `DiodeTextField` | `.diode-field`, `.diode-input`; web only: `.diode-select`, `<diode-slider>`, `<diode-stepper>`, on a `<textarea>` |
+| what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo`; web only: `toast()` |
 | money, apart | `Money`, `AmountKeypad` | `money.js`, `<diode-keypad>` |
 
 On the web, a choice is a real `<input>` and a sheet a real `<dialog>`: the keyboard, forms and screen
@@ -361,7 +362,8 @@ readers work without code. A `<diode-…>` element only exists for what CSS cann
 
 ## How Diode grows
 
-- A component joins the module when a screen needs it, not before.
+- A component joins the library when several kinds of apps could use it. It can start on one platform:
+  the table above says where it is missing.
 - It is named after what it looks like or does, never after what one app puts in it. It receives its
   texts ready to show: it does not write a sentence itself.
 - It arrives with its place in the catalogue or on the site.

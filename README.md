@@ -17,7 +17,7 @@ shows something you can count: a charge, a duration, a track, a budget.
 | `design/`    | Diode for Android, in Compose.                                                  |
 | `money/`     | Optional, for Android: how amounts are written, and a keypad to type them.      |
 | `catalogue/` | A small Android app that shows every component.                                 |
-| `web/lib/`   | Diode for the web: one style sheet and seven HTML elements, no framework. Money is apart, in `money.js` and `money.css`. |
+| `web/lib/`   | Diode for the web: one style sheet and ten HTML elements, no framework. Money is apart, in `money.js` and `money.css`. |
 | `web/`       | The showcase site, Diode Studio, and `screens/`, four full screens made with it. |
 | `drawings/`  | Dot drawings, to open in the studio.                                            |
 

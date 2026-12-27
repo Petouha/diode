@@ -85,6 +85,21 @@ diode-column[over] > svg [data-on] { fill: color-mix(in srgb, var(--diode-signal
 :is(.diode-button, .diode-icon-button, .diode-tile):active:not(:disabled) { scale: .96; }
 div.diode-tile:active { scale: none; }
 .diode-button:disabled { opacity: .4; cursor: default; }
+/* Smaller to the eye, not to the finger: the area that answers stays 48 px high. */
+.diode-button--small { position: relative; min-height: 40px; padding: 8px 18px; gap: 8px; font: var(--diode-body); font-size: .9375rem; }
+.diode-icon-button--small { position: relative; width: 40px; height: 40px; }
+:is(.diode-button--small, .diode-icon-button--small)::after { content: ""; position: absolute; inset: -4px; }
+.diode-button--small diode-icon, .diode-icon-button--small diode-icon { width: 20px; height: 20px; }
+.diode-button--large { min-height: 64px; padding: 16px 32px; font-size: 1.1875rem; }
+/* Busy: three dots in place of the label, which keeps its width. */
+.diode-button[aria-busy="true"] { position: relative; opacity: 1; pointer-events: none; -webkit-text-fill-color: transparent; }
+.diode-button[aria-busy="true"] > * { opacity: 0; }
+.diode-button[aria-busy="true"]::before { content: ""; position: absolute; inset: 0; margin: auto; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: -14px 0, 14px 0; animation: diode-busy 1.2s steps(1) infinite; }
+@keyframes diode-busy {
+  0% { background: transparent; box-shadow: -14px 0 currentColor, 14px 0 transparent; }
+  33% { background: currentColor; box-shadow: -14px 0 transparent, 14px 0 transparent; }
+  66% { background: transparent; box-shadow: -14px 0 transparent, 14px 0 currentColor; }
+}
 @media (hover: hover) { :is(.diode-button--quiet, .diode-button--danger, .diode-icon-button--quiet):hover { background: var(--diode-control); } }
 
 /* --- choosing: real <input> elements, so the keyboard, forms and bindings just work --- */
@@ -117,6 +132,50 @@ div.diode-tile:active { scale: none; }
 .diode-input::placeholder { color: var(--diode-text-muted); opacity: 1; }
 .diode-input[aria-invalid="true"] { border-color: var(--diode-signal-text); }
 .diode-error { font: var(--diode-support); color: var(--diode-signal-text); margin: 0; padding-left: 4px; }
+
+textarea.diode-input { display: block; min-height: 120px; padding: 16px 24px; border-radius: var(--diode-radius-card); resize: none; field-sizing: content; max-height: 320px; }
+
+/* The system's own list on a phone; where the browser allows it, the list is made of Diode rows. */
+.diode-select { position: relative; display: block; }
+.diode-select select { appearance: none; display: block; width: 100%; min-height: 60px; margin: 0; padding: 0 60px 0 24px; border: 2px solid transparent; border-radius: 999px; background: var(--diode-card); color: var(--diode-text); font: var(--diode-body); text-align: start; text-overflow: ellipsis; cursor: pointer; }
+.diode-select select:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
+.diode-select > diode-icon { position: absolute; right: 20px; top: calc(50% - 12px); color: var(--diode-text-muted); pointer-events: none; }
+@supports (appearance: base-select) {
+  .diode-select select, .diode-select select::picker(select) { appearance: base-select; }
+  .diode-select select { display: flex; align-items: center; }
+  .diode-select select::picker-icon { display: none; }
+  .diode-select select::picker(select) { margin-block: 8px; padding: 8px; border: 0; border-radius: var(--diode-radius-card); background: var(--diode-control); color: var(--diode-text); }
+  .diode-select option { min-height: 48px; padding: 0 16px; border-radius: 16px; }
+  .diode-select option::checkmark { order: 1; margin-left: auto; }
+  .diode-select option:is(:hover, :focus-visible) { background: var(--diode-card); outline: 0; }
+}
+
+diode-slider { position: relative; display: block; height: 48px; }
+diode-slider > span { position: absolute; inset: 0 14px; display: flex; align-items: center; justify-content: space-between; }
+diode-slider i { width: 6px; height: 6px; margin-inline: -3px; border-radius: 50%; background: var(--diode-outline); opacity: .5; }
+diode-slider i[data-on] { background: var(--diode-text); opacity: 1; }
+diode-slider input { appearance: none; position: relative; display: block; width: 100%; height: 100%; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+diode-slider input:focus-visible { outline: 3px solid var(--diode-outline); border-radius: 999px; }
+diode-slider input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--diode-filled); }
+diode-slider input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--diode-filled); }
+diode-slider:has(:disabled) { opacity: .4; }
+
+diode-stepper { display: inline-flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: var(--diode-card); }
+diode-stepper input { appearance: textfield; width: 64px; height: 48px; margin: 0; padding: 0; border: 0; background: none; color: var(--diode-text); font: var(--diode-heading); font-variant-numeric: tabular-nums; text-align: center; }
+diode-stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+diode-stepper input:focus-visible { outline: 3px solid var(--diode-outline); border-radius: 16px; }
+diode-stepper button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.diode-row diode-stepper { margin: -4px -14px -4px 0; padding: 0; }
+
+/* --- tabs: a lit dot under the current one --- */
+diode-tabs { display: block; }
+diode-tabs > [hidden] { display: none; }
+diode-tabs > [role="tablist"] { display: flex; gap: 4px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+diode-tabs [role="tab"] { appearance: none; position: relative; flex: none; min-height: 52px; margin: 0; padding: 0 14px 6px; border: 0; border-radius: 16px; background: none; color: var(--diode-text-muted); font: var(--diode-heading); cursor: pointer; transition: color .16s; }
+diode-tabs [role="tab"]::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--diode-text); scale: 0; transition: scale .16s ease-out; }
+diode-tabs [role="tab"][aria-selected="true"] { color: var(--diode-text); }
+diode-tabs [role="tab"][aria-selected="true"]::after { scale: 1; }
+diode-tabs [role="tab"]:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: -3px; }
 
 /* --- segmented lists --- */
 .diode-list { display: grid; gap: var(--diode-row-gap); margin: 0; padding: 0; border-radius: var(--diode-radius-card); overflow: hidden; list-style: none; }
@@ -161,10 +220,11 @@ div.diode-tile:active { scale: none; }
 .diode-bar .diode-icon-button { width: 52px; height: 52px; background: transparent; }
 .diode-bar .diode-icon-button[aria-current] { background: var(--diode-control); }
 .diode-bar > .diode-icon-button { width: 66px; height: 66px; background: var(--diode-signal); color: var(--diode-on-signal); }
-.diode-undo { position: fixed; inset: auto 12px calc(94px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; justify-content: space-between; max-width: 480px; margin-inline: auto; min-height: 56px; padding: 0 8px 0 20px; border-radius: 28px; font: var(--diode-support); }
+.diode-undo { position: fixed; inset: auto 12px calc(94px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; justify-content: space-between; max-width: 480px; margin-inline: auto; min-height: 56px; padding: 0 8px 0 20px; border-radius: 28px; font: var(--diode-support); transition: opacity .22s, translate .22s ease-out, display .22s allow-discrete; }
+@starting-style { .diode-undo { opacity: 0; translate: 0 24px; } }
 /* Without a button, it only says why nothing happened. */
 .diode-undo:not(:has(button:not([hidden]))) { padding-right: 20px; }
-.diode-undo[hidden] { display: none; }
+.diode-undo[hidden] { display: none; opacity: 0; translate: 0 24px; }
 .diode-undo button:not([hidden]) { appearance: none; border: 0; background: none; color: inherit; min-height: 48px; padding: 0 14px; font: var(--diode-heading); cursor: pointer; }
 
 .diode-sheet { position: fixed; inset: auto 8px 8px; width: auto; max-width: 480px; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 20px; border: 0; border-radius: var(--diode-radius-sheet); background: var(--diode-card); color: var(--diode-text); overflow-y: auto; overscroll-behavior: contain; translate: 0 110%; transition: translate .35s cubic-bezier(.2, .8, .25, 1), overlay .35s allow-discrete, display .35s allow-discrete; }
@@ -183,5 +243,7 @@ div.diode-tile:active { scale: none; }
 
 @media (prefers-reduced-motion: reduce) {
   :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-column circle, .diode-columns label, diode-meter i),
+  .diode-button[aria-busy="true"]::before { animation: none; }
+  diode-tabs [role="tab"], diode-tabs [role="tab"]::after,
   .diode-switch::after, .diode-sheet, .diode-sheet::backdrop { transition: none !important; }
 }

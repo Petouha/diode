@@ -3,7 +3,7 @@
 //
 // `html` is both what the page renders and the code it shows, and `run` is both what it executes and
 // the script it shows: an example cannot differ from its code.
-import { closeOnBackdrop, closeOnPull } from "./lib/diode.js";
+import { closeOnBackdrop, closeOnPull, toast } from "./lib/diode.js";
 import { withSymbol } from "./lib/money.js";
 
 const months = [["Aug", 10, "August"], ["Sep", 3, "September"], ["Oct", 6, "October"], ["Nov", 11, "November", "over"], ["Dec", 7, "December"]];
@@ -40,6 +40,24 @@ DiodeButton("New alarm", onNew)` },
           { title: "With an icon", row: true,
             html: `<button type="button" class="diode-button"><diode-icon name="plus"></diode-icon>New alarm</button>`,
             android: `DiodeButton("New alarm", onNew, glyph = DiodeGlyph.Plus)` },
+          { title: "Sizes", text: "Small for a secondary place, like the end of a row. It still answers 48 px high. Large when the button is alone on the screen.", row: true, web: true,
+            html: `<button type="button" class="diode-button diode-button--small">Small</button>
+<button type="button" class="diode-button">Default</button>
+<button type="button" class="diode-button diode-button--large">Large</button>` },
+          { title: "Loading", text: "Three dots replace the label, and the button keeps its width. Disabled, so that it cannot be pressed twice.", row: true, web: true,
+            html: `<button type="button" class="diode-button diode-button--primary" id="save">Save the alarm</button>
+<button type="button" class="diode-button" aria-busy="true" disabled>Save the alarm</button>`,
+            run() {
+              const save = document.querySelector("#save");
+              const busy = (on) => {
+                save.disabled = on;
+                save.setAttribute("aria-busy", on);
+              };
+              save.addEventListener("click", () => {
+                busy(true);
+                setTimeout(() => busy(false), 2000);
+              });
+            } },
           { title: "Full width", html: `<button type="button" class="diode-button diode-button--primary diode-button--wide">Save</button>`,
             android: `DiodeButton("Save", onSave, Modifier.fillMaxWidth(), Emphasis.Primary)` },
           { title: "Disabled", row: true, html: `<button type="button" class="diode-button diode-button--primary" disabled>Save</button>`,
@@ -52,7 +70,10 @@ DiodeButton("New alarm", onNew)` },
           ["--primary", "modifier", "", "Filled. At most one per screen or sheet."],
           ["--quiet", "modifier", "", "Outline only."],
           ["--danger", "modifier", "", "Outline, with red text."],
+          ["--small", "modifier", "", "40 px high."],
+          ["--large", "modifier", "", "64 px high."],
           ["--wide", "modifier", "", "Takes the whole width."],
+          ["aria-busy", "attribute", "false", "Set to true, shows the three dots. Set disabled with it."],
         ],
         android: `DiodeButton(
   text: String,
@@ -76,8 +97,9 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
           { title: "Quiet", text: "No background until the pointer is on it.", row: true,
             html: `<button type="button" class="diode-icon-button diode-icon-button--quiet" aria-label="Close"><diode-icon name="close"></diode-icon></button>`,
             android: `DiodeIconButton(DiodeGlyph.Close, "Close", onClose, quiet = true)` },
+          { title: "Small", row: true, web: true, html: `<button type="button" class="diode-icon-button diode-icon-button--small" aria-label="Edit"><diode-icon name="edit"></diode-icon></button>` },
         ],
-        api: [[".diode-icon-button", "class", "", "48 px across. Holds one <diode-icon>."], ["--quiet", "modifier", "", "Transparent, with a muted icon."], ["aria-label", "attribute", "required", "What the button does."]],
+        api: [[".diode-icon-button", "class", "", "48 px across. Holds one <diode-icon>."], ["--quiet", "modifier", "", "Transparent, with a muted icon."], ["--small", "modifier", "", "40 px across. It still answers on 48 px."], ["aria-label", "attribute", "required", "What the button does."]],
         android: `DiodeIconButton(
   glyph: DiodeGlyph,
   label: String,
@@ -237,6 +259,81 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
   autoFocus: Boolean = false,
 )`,
         rules: ["“Give the alarm a name.”, not “Invalid field”."],
+      },
+      {
+        id: "textarea", name: "Text area", isNew: true, webOnly: true,
+        text: "For a longer text. It grows with what is typed.",
+        thumb: `<textarea class="diode-input">Bring the blue notebook.</textarea>`,
+        examples: [{ html: `<div class="diode-field">
+  <label for="notes">Notes</label>
+  <textarea id="notes" class="diode-input" placeholder="What to remember"></textarea>
+</div>` }],
+        api: [[".diode-input", "class", "", "The same as a text field, on a <textarea>."], ["rows", "attribute", "2", "Its height before anything is typed, from 120 px up."]],
+        rules: ["A browser that cannot grow it shows a scroll bar instead."],
+      },
+      {
+        id: "select", name: "Select", isNew: true, webOnly: true,
+        text: "Picks one in a longer list. A real select, so phones and the keyboard handle it as usual.",
+        thumb: `<div class="diode-select" style="width:100%"><select><option>Paris</option></select><diode-icon name="chevron-down"></diode-icon></div>`,
+        examples: [{ html: `<div class="diode-field">
+  <label for="city">City</label>
+  <div class="diode-select">
+    <select id="city">
+      <option>Lisbon</option>
+      <option selected>Paris</option>
+      <option>Seoul</option>
+      <option>Tunis</option>
+      <option>Vancouver</option>
+    </select>
+    <diode-icon name="chevron-down"></diode-icon>
+  </div>
+</div>` }],
+        api: [[".diode-select", "class", "", "Wraps a <select> and its icon."]],
+        rules: ["Up to four short choices, a segmented control or chips show them all at once."],
+      },
+      {
+        id: "slider", name: "Slider", isNew: true, webOnly: true,
+        text: "Sets a value by feel, on a row of dots that light up to the thumb.",
+        thumb: `<diode-slider style="width:100%"><input type="range" value="60"></diode-slider>`,
+        examples: [
+          { html: `<div class="diode-field">
+  <label for="volume">Volume</label>
+  <diode-slider><input type="range" id="volume" value="60"></diode-slider>
+</div>
+<p class="diode-support" id="volume-text">60%</p>`,
+            run() {
+              document.querySelector("#volume").addEventListener("input", (event) => {
+                document.querySelector("#volume-text").textContent = `${event.target.value}%`;
+              });
+            } },
+          { title: "With steps", text: "min, max and step are those of the input.", html: `<diode-slider><input type="range" min="1" max="5" step="1" value="3" aria-label="Brightness"></diode-slider>` },
+          { title: "Disabled", html: `<diode-slider><input type="range" value="30" aria-label="Volume" disabled></diode-slider>` },
+        ],
+        api: [["<input type=\"range\">", "child", "", "Goes inside. It carries the value, the limits and the events."], ["draw()", "method", "", "Call it after setting the value from a script."]],
+        rules: ["Always write the value beside it.", "For an exact number, use a stepper."],
+      },
+      {
+        id: "stepper", name: "Stepper", isNew: true, webOnly: true,
+        text: "A small number, one step at a time. It can also be typed.",
+        thumb: `<diode-stepper><button class="diode-icon-button"><diode-icon name="minus"></diode-icon></button><input type="number" value="2"><button class="diode-icon-button"><diode-icon name="plus"></diode-icon></button></diode-stepper>`,
+        examples: [
+          { row: true, html: `<diode-stepper>
+  <button type="button" class="diode-icon-button" aria-label="One less"><diode-icon name="minus"></diode-icon></button>
+  <input type="number" min="1" max="8" value="2" aria-label="Guests">
+  <button type="button" class="diode-icon-button" aria-label="One more"><diode-icon name="plus"></diode-icon></button>
+</diode-stepper>` },
+          { title: "In a row", html: `<div class="diode-list">
+  <div class="diode-row">
+    <span>Rounds</span>
+    <diode-stepper>
+      <button type="button" class="diode-icon-button" aria-label="One less"><diode-icon name="minus"></diode-icon></button>
+      <input type="number" min="1" max="12" value="4" aria-label="Rounds">
+      <button type="button" class="diode-icon-button" aria-label="One more"><diode-icon name="plus"></diode-icon></button>
+    </diode-stepper>
+  </div>
+</div>` },
+        ],
+        api: [["<input type=\"number\">", "child", "", "Between the two buttons. Its min, max and step apply."], ["input, change", "event", "", "Fired by the input, whether it was typed or stepped."], ["draw()", "method", "", "Call it after setting the value from a script."]],
       },
       {
         id: "keypad", name: "Amount keypad",
@@ -494,6 +591,28 @@ RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = RoundTone.Rest, on
         rules: ["If a tile shows two ideas, it is two tiles.", "A round tile holds an icon, never text."],
       },
       {
+        id: "tabs", name: "Tabs", isNew: true, webOnly: true,
+        text: "Several views in the same place. A dot marks the current one.",
+        thumb: `<diode-tabs><div role="tablist"><button role="tab" aria-selected="true">Today</button><button role="tab">Week</button></div></diode-tabs>`,
+        examples: [{ html: `<diode-tabs>
+  <div role="tablist" aria-label="Alarms">
+    <button type="button" role="tab" aria-selected="true">Today</button>
+    <button type="button" role="tab">Week</button>
+    <button type="button" role="tab">Off</button>
+  </div>
+  <div class="diode-list">
+    <div class="diode-row"><span>Morning run</span><b>6:30</b></div>
+    <div class="diode-row"><span>Work</span><b>7:45</b></div>
+  </div>
+  <div class="diode-list">
+    <div class="diode-row"><span>Swimming</span><b>Thu 18:00</b></div>
+  </div>
+  <p class="diode-support">Every alarm is on.</p>
+</diode-tabs>` }],
+        api: [["role=\"tablist\"", "child", "", "Comes first, and holds the buttons with role=\"tab\"."], ["the next children", "child", "", "One per tab, in the same order."], ["index", "property", "0", "The current tab. Can be set."], ["change", "event", "", "Its detail holds { index }."]],
+        rules: ["Tabs change what is shown. To choose a value, use a segmented control."],
+      },
+      {
         id: "list", name: "List",
         text: "Rows as plates, close together, with large corners at both ends. No lines.",
         thumb: `<div class="diode-list" style="width:100%"><div class="diode-row"><span>Holidays</span><b>31 GB</b></div><div class="diode-row"><span>Videos</span><b>7 GB</b></div></div>`,
@@ -599,6 +718,30 @@ AddRow(text: String, onClick: () -> Unit)`,
         api: [[".diode-undo", "class", "", "Fixed near the bottom, above the floating bar. Hide it with the hidden attribute."], [".diode-glass", "class", "", "The frosted background, for what floats above scrolling content."]],
         android: `UndoBar(visible: Boolean, message: String, action: String?, onUndo: () -> Unit)`,
         rules: ["For what cannot be undone, use a sheet that says what will be lost."],
+      },
+      {
+        id: "toast", name: "Toast", isNew: true, webOnly: true,
+        text: "Says briefly what just happened, from one line of script. It looks like the undo bar, and handles its own time.",
+        thumb: `<div class="diode-undo diode-glass" style="position:static;width:100%"><span>Alarm saved</span></div>`,
+        examples: [
+          { row: true, html: `<button type="button" class="diode-button" id="show">Save</button>`,
+            imports: `import { toast } from "@petouha/diode";`,
+            run() {
+              document.querySelector("#show").addEventListener("click", () => toast("Alarm saved"));
+            } },
+          { title: "With an action", row: true, html: `<button type="button" class="diode-button diode-button--danger" id="remove">Remove</button>`,
+            imports: `import { toast } from "@petouha/diode";`,
+            run() {
+              document.querySelector("#remove").addEventListener("click", () => {
+                toast("Morning run removed", {
+                  action: "Undo",
+                  onAction: () => toast("Morning run is back"),
+                });
+              });
+            } },
+        ],
+        api: [["toast(message, options)", "function", "", "Shows it, in place of the previous one. Returns a function that hides it."], ["action", "option", "\"\"", "The label of a button."], ["onAction", "option", "", "What that button does."], ["seconds", "option", "5", "How long it stays. It waits while the pointer or the focus is on it."]],
+        rules: ["Never for an error that needs an answer: it leaves by itself.", "One at a time."],
       },
       {
         id: "floating-bar", name: "Floating bar",

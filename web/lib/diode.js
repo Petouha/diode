@@ -234,6 +234,9 @@ const ICONS = {
   pause: "M9 5.5v13M15 5.5v13",
   previous: "M18 6l-9 6 9 6zM6 6v12",
   next: "M6 6l9 6-9 6zM18 6v12",
+  edit: "M5 19l.5-4L15.5 5 19 8.5 9 18.5zM13.5 7L17 10.5",
+  repeat: "M4.5 11V8H18M15 5l3 3-3 3M19.5 13v3H6M9 19l-3-3 3-3",
+  "chevron-down": "M5.5 9.5L12 16l6.5-6.5",
   chart: "M6 18.5V13M12 18.5v-13M18 18.5v-9",
 };
 export const iconNames = Object.keys(ICONS);
@@ -255,6 +258,188 @@ DiodeDial.define("diode-dial");
 DiodeColumn.define("diode-column");
 DiodeFit.define("diode-fit");
 DiodeIcon.define("diode-icon");
+
+const SLIDER_DOTS = 25;
+
+/**
+ * `<diode-slider><input type="range"></diode-slider>`: a row of dots, lit up to the thumb.
+ * The input is a real one: listen to it, not to this element. After setting its value from a script, call `draw()`.
+ */
+export class DiodeSlider extends DiodeElement {
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener("input", this);
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener("input", this);
+  }
+
+  handleEvent() {
+    this.draw();
+  }
+
+  draw() {
+    const input = this.querySelector("input");
+    if (!input) return;
+    let track = this.querySelector(":scope > span");
+    if (!track) {
+      track = document.createElement("span");
+      track.setAttribute("aria-hidden", "true");
+      track.innerHTML = "<i></i>".repeat(SLIDER_DOTS);
+      this.prepend(track);
+    }
+    const [min, max] = [Number(input.min || 0), Number(input.max || 100)];
+    const at = max > min ? (Number(input.value) - min) / (max - min) : 0;
+    [...track.children].forEach((dot, i) => dot.toggleAttribute("data-on", i / (SLIDER_DOTS - 1) <= at));
+  }
+}
+
+/**
+ * `<diode-stepper>`: a number between two buttons. The first button takes one step away, the last adds one.
+ * The steps and limits are those of the `<input type="number">`, which fires `input` and `change` as if it were typed in.
+ */
+export class DiodeStepper extends DiodeElement {
+  connectedCallback() {
+    super.connectedCallback();
+    for (const type of ["click", "input"]) this.addEventListener(type, this);
+  }
+
+  disconnectedCallback() {
+    for (const type of ["click", "input"]) this.removeEventListener(type, this);
+  }
+
+  handleEvent({ type, target }) {
+    const button = target.closest?.("button");
+    if (type === "click" && button) {
+      const input = this.querySelector("input");
+      const before = input.value;
+      if (button === this.querySelector("button")) input.stepDown();
+      else input.stepUp();
+      if (input.value !== before) for (const name of ["input", "change"]) input.dispatchEvent(new Event(name, { bubbles: true }));
+    }
+    this.draw();
+  }
+
+  draw() {
+    const input = this.querySelector("input");
+    const [less, more] = this.querySelectorAll("button");
+    if (!input || !more) return;
+    // aria-disabled keeps the focus on a button that has just reached its limit.
+    less.setAttribute("aria-disabled", input.min !== "" && Number(input.value) <= Number(input.min));
+    more.setAttribute("aria-disabled", input.max !== "" && Number(input.value) >= Number(input.max));
+  }
+}
+
+/**
+ * `<diode-tabs>`: a `role="tablist"` of buttons, then one element per tab, in the same order.
+ * It shows the panel of the chosen tab and handles the arrow keys. Fires `change`; `event.detail.index` is the tab.
+ */
+export class DiodeTabs extends DiodeElement {
+  static #count = 0;
+  #id = ++DiodeTabs.#count;
+
+  get tabs() {
+    return [...this.querySelectorAll(":scope > [role=tablist] > [role=tab]")];
+  }
+
+  get index() {
+    return Math.max(0, this.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true"));
+  }
+
+  set index(index) {
+    this.tabs.forEach((tab, i) => tab.setAttribute("aria-selected", i === index));
+    this.draw();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    for (const type of ["click", "keydown"]) this.addEventListener(type, this);
+  }
+
+  disconnectedCallback() {
+    for (const type of ["click", "keydown"]) this.removeEventListener(type, this);
+  }
+
+  handleEvent(event) {
+    const { tabs } = this;
+    const from = tabs.indexOf(event.target.closest?.("[role=tab]"));
+    if (from < 0) return;
+    let to = from;
+    if (event.type === "keydown") {
+      const keys = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: tabs.length - 1 };
+      if (!(event.key in keys)) return;
+      event.preventDefault();
+      to = (keys[event.key] + tabs.length) % tabs.length;
+      tabs[to].focus();
+    }
+    if (to === this.index) return;
+    this.index = to;
+    this.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { index: to } }));
+  }
+
+  draw() {
+    const { tabs, index } = this;
+    const panels = [...this.children].filter((child) => child.getAttribute("role") !== "tablist");
+    tabs.forEach((tab, i) => {
+      tab.id ||= `diode-tab-${this.#id}-${i}`;
+      tab.setAttribute("aria-selected", i === index);
+      tab.tabIndex = i === index ? 0 : -1;
+      const panel = panels[i];
+      if (!panel) return;
+      panel.id ||= `diode-panel-${this.#id}-${i}`;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", tab.id);
+      panel.hidden = i !== index;
+      tab.setAttribute("aria-controls", panel.id);
+    });
+  }
+}
+
+DiodeSlider.define("diode-slider");
+DiodeStepper.define("diode-stepper");
+DiodeTabs.define("diode-tabs");
+
+let toastBar = null;
+let toastTimer = 0;
+
+/**
+ * `toast("Alarm saved")`: says briefly what just happened. A new one replaces the previous one.
+ * `action` and `onAction` add a button, such as “Undo”. It leaves after `seconds`, unless the pointer or the focus is on it.
+ * Returns a function that hides it.
+ */
+export function toast(message, { action = "", onAction, seconds = 5 } = {}) {
+  if (!toastBar?.isConnected) {
+    toastBar = document.createElement("div");
+    toastBar.className = "diode-undo diode-glass";
+    toastBar.setAttribute("role", "status");
+    toastBar.innerHTML = '<span></span><button type="button"></button>';
+    toastBar.hidden = true;
+    document.body.append(toastBar);
+  }
+  const bar = toastBar;
+  const [text, button] = bar.children;
+  const hide = () => {
+    clearTimeout(toastTimer);
+    bar.hidden = true;
+  };
+  const wait = () => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (bar.matches(":hover, :focus-within") ? wait() : hide()), seconds * 1000);
+  };
+  bar.hidden = false;
+  text.textContent = message;
+  button.textContent = action;
+  button.hidden = !action;
+  button.onclick = () => {
+    hide();
+    onAction?.();
+  };
+  wait();
+  // Only hides its own message, not the one that replaced it.
+  const own = toastTimer;
+  return () => { if (toastTimer === own) hide(); };
+}
 
 /** Closes a `<dialog class="diode-sheet">` when the scrim is tapped. Call it once per sheet. */
 export function closeOnBackdrop(dialog) {

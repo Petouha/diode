@@ -53,7 +53,7 @@ const componentPage = (c) => {
   ${others.length ? `<h2>Examples</h2>${others.map((e) => `<h3>${e.title}</h3>${e.text ? `<p>${escape(e.text)}</p>` : ""}${example(e)}`).join("")}` : ""}
   ${c.rules ? `<h2>Guidelines</h2><ul>${c.rules.map((rule) => `<li>${escape(rule)}</li>`).join("")}</ul>` : ""}
   <h2>API reference</h2><h3>Web</h3>${table(["Name", "Type", "Default", "Description"], c.api)}
-  ${c.android ? `<h3>Android</h3>${codeBlock({ Android: c.android })}` : ""}`;
+  ${c.android ? `<h3>Android</h3>${codeBlock({ Android: c.android })}` : ""}${c.webOnly ? "<h3>Android</h3><p>Not on Android yet.</p>" : ""}`;
 };
 
 const INSTALL_WEB = `npm install github:Petouha/diode`;
