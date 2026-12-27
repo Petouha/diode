@@ -86,7 +86,7 @@ diode-column[over] > svg [data-on] { fill: color-mix(in srgb, var(--diode-signal
 div.diode-tile:active { scale: none; }
 .diode-button:disabled { opacity: .4; cursor: default; }
 /* Smaller to the eye, not to the finger: the area that answers stays 48 px high. */
-.diode-button--small { position: relative; min-height: 40px; padding: 8px 18px; gap: 8px; font: var(--diode-body); font-size: .9375rem; }
+.diode-button--small { position: relative; min-height: 40px; padding: 6px 18px; gap: 8px; font: var(--diode-body); font-size: .9375rem; }
 .diode-icon-button--small { position: relative; width: 40px; height: 40px; }
 :is(.diode-button--small, .diode-icon-button--small)::after { content: ""; position: absolute; inset: -4px; }
 .diode-button--small diode-icon, .diode-icon-button--small diode-icon { width: 20px; height: 20px; }
