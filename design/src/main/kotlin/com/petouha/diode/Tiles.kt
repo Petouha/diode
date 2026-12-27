@@ -151,7 +151,7 @@ fun TileGridScope.FigureTile(label: String, value: String, note: String, now: Bo
             DotText(label)
             Column {
                 DiodeValue(value, Diode.type.title, maxLines = 1, shrinks = true)
-                DiodeText(note, Diode.type.support, color = Diode.colors.textMuted, maxLines = 1)
+                DiodeText(note, Diode.type.support, color = Diode.colors.textMuted, maxLines = 2)
             }
         }
     }
