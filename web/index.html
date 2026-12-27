@@ -15,7 +15,7 @@
 <header class="top">
   <a class="name" href="#home">Diode</a>
   <nav class="scroll" aria-label="Sections">
-    <a href="#install">Install</a><a href="#voices">Voices</a><a href="#tiles">Tiles</a><a href="#lists">Lists</a><a href="#controls">Controls</a><a href="#inputs">Inputs</a><a href="#measures">Measures</a><a href="#colors">Colors</a><a href="#example">Full screens</a><a href="#guidelines">Rules</a><a href="studio/">Studio</a>
+    <a href="#install">Install</a><a href="#voices">Voices</a><a href="#tiles">Tiles</a><a href="#lists">Lists</a><a href="#controls">Controls</a><a href="#inputs">Inputs</a><a href="#measures">Measures</a><a href="#floating">Floating</a><a href="#colors">Colors</a><a href="#example">Full screens</a><a href="#guidelines">Rules</a><a href="studio/">Studio</a>
   </nav>
   <button id="theme" class="diode-button small" type="button">Light theme</button>
 </header>
@@ -35,7 +35,7 @@
       <ul class="diode-legend" id="legend"></ul>
     </section>
     <div class="diode-tile diode-tile--dial"><diode-dial id="hero-dial"></diode-dial></div>
-    <div class="diode-tile diode-tile--square"><diode-dots id="tile-label"></diode-dots><div><p class="diode-title" id="tile-value"></p><p class="diode-support" id="tile-note"></p></div></div>
+    <div class="diode-tile diode-tile--square"><diode-dots id="tile-label"></diode-dots><div><diode-fit class="diode-title" id="tile-value"></diode-fit><p class="diode-support" id="tile-note"></p></div></div>
   </div>
 </section>
 
@@ -43,7 +43,7 @@
   <h2>Install</h2>
   <article>
     <div class="code" data-code="install"></div>
-    <div class="doc"><h3>No framework, so it works with all of them</h3><p>On the web, Diode is one style sheet and five HTML elements. Svelte, Vue and Astro use them like ordinary tags, with no build step.</p><p>Money is separate, in <code>@petouha/diode/money</code>: how amounts are written, and a keypad to type them. Leave it out if your app has none.</p><p>Everything is prefixed with <code>diode-</code>: the style sheet touches nothing else in your project.</p></div>
+    <div class="doc"><h3>No framework, so it works with all of them</h3><p>On the web, Diode is one style sheet and seven HTML elements. Svelte, Vue and Astro use them like ordinary tags, with no build step.</p><p>Money is separate, in <code>@petouha/diode/money</code>: how amounts are written, and a keypad to type them. Leave it out if your app has none.</p><p>Everything is prefixed with <code>diode-</code>: the style sheet touches nothing else in your project.</p></div>
   </article>
 </section>
 
@@ -71,6 +71,13 @@
     <button type="button" class="diode-tile diode-tile--round" aria-label="Undo"><diode-icon name="undo"></diode-icon></button>
   </div>
   <div class="code" data-code="tiles"></div>
+  <article class="after">
+    <div class="demo page"><div class="diode-tiles pair-of-tiles">
+      <div class="diode-tile diode-tile--square"><diode-dots text="Today"></diode-dots><div><diode-fit class="diode-title" text="42 km"></diode-fit><p class="diode-support">by bike</p></div></div>
+      <div class="diode-tile diode-tile--square"><diode-dots text="Orbit"></diode-dots><div><diode-fit class="diode-title" text="1,209,840.79 km"></diode-fit><p class="diode-support">since the launch, on December 2</p></div></div>
+    </div></div>
+    <div class="doc"><h3>A long figure gets smaller</h3><p>It is never cut and never rounded: it shrinks until it fits, down to the size of the support text. The note below it wraps.</p><div class="code" data-code="fit"></div></div>
+  </article>
 </section>
 
 <section id="lists">
@@ -147,6 +154,24 @@
     </div>
     <div class="doc"><h3>Dial and meter</h3><p>The dial has one tick per step: days, hours, seconds, tracks. The red dot is the current one, like the second hand on Nothing's clock.</p><p>The meter has ten segments: enough to compare, too few to look for an exact figure. The text gives that.</p><div class="code" data-code="dial"></div></div>
   </article>
+  <article>
+    <div class="demo">
+      <div class="left"><diode-dots large id="month-figure" style="height:62px"></diode-dots><p id="month-note" role="status"></p></div>
+      <fieldset class="diode-columns" id="months" aria-label="Month"></fieldset>
+    </div>
+    <div class="doc"><h3>Dot columns</h3><p>The same thing, several times: months, days, rides. The highest one fills the height and the others follow. They scroll, and open on the selected one.</p><p>The selected column is lit, the others are dim. One that went over its limit is red, with a “!” before its label.</p><div class="code" data-code="columns"></div></div>
+  </article>
+</section>
+
+<section id="floating">
+  <h2>What floats</h2>
+  <article>
+    <div class="demo page">
+      <div class="diode-list" id="alarms"></div>
+      <button type="button" class="diode-button" id="alarms-reset">Start over</button>
+    </div>
+    <div class="doc"><h3>Sheet and undo bar</h3><p>Open an alarm, then pull its sheet down: it follows the finger, or the mouse on its header. Past a third of its height, or thrown, it closes. A tap outside closes it too.</p><p>Remove an alarm: no confirmation, but you can undo. The last one cannot be removed: the same bar then says why, without a button.</p><div class="code" data-code="sheet"></div></div>
+  </article>
 </section>
 
 <section id="colors">
@@ -173,6 +198,14 @@
   <p class="diode-support notice">Diode is an independent project. It is not made, endorsed or approved by Nothing Technology.</p>
 </section>
 </main>
+
+<dialog class="diode-sheet" id="alarm-sheet" aria-labelledby="alarm-title">
+  <header><span id="alarm-title"></span><button type="button" class="diode-icon-button" aria-label="Close" id="alarm-close"><diode-icon name="close"></diode-icon></button></header>
+  <p class="diode-display" id="alarm-time"></p>
+  <fieldset class="diode-chips" aria-label="Repeat"><label class="diode-chip"><input type="radio" name="repeat" checked>Every day</label><label class="diode-chip"><input type="radio" name="repeat">Weekdays</label><label class="diode-chip"><input type="radio" name="repeat">Only once</label></fieldset>
+  <button type="button" class="diode-button diode-button--danger" id="alarm-remove">Remove the alarm</button>
+</dialog>
+<div class="diode-undo diode-glass" role="status" id="undo" hidden><span></span><button type="button">Undo</button></div>
 
 <script type="module" src="site.js"></script>
 </body>

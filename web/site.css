@@ -41,6 +41,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--diode-text); 
 .code button { appearance: none; border: 0; background: none; color: var(--diode-text-muted); font: var(--diode-support); min-height: 40px; padding: 0 14px; cursor: pointer; border-radius: 20px; } .code button:hover { color: var(--diode-text); }
 pre { margin: 0; padding: 12px 20px 18px; overflow-x: auto; font: .84375rem/1.6 "Geist Mono", ui-monospace, monospace; } pre code { font: inherit; }
 #tiles .code { margin-top: 16px; }
+.after { margin-top: 48px; } .pair-of-tiles { max-width: 380px; }
 .notice { margin-top: 48px; }
 
 .voices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 36px; }

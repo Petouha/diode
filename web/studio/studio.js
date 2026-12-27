@@ -1,4 +1,4 @@
-import { closeOnBackdrop } from "../lib/diode.js";
+import { closeOnBackdrop, closeOnPull } from "../lib/diode.js";
 import { BACKGROUND, EMPTY, FORMATS, INKS, MAX_SIDE, android, append, center, create, isCut, mirror, parse, place, problems, shift, size, stringify, svg, trim, word } from "./drawing.js";
 
 const $ = (id) => document.getElementById(id);
@@ -247,5 +247,6 @@ $("apply").addEventListener("click", () => {
 });
 $("copy").addEventListener("click", () => copy($("text").value, "Text copied.").then(() => $("sheet").close()));
 closeOnBackdrop($("sheet"));
+closeOnPull($("sheet"));
 $("grid").style.background = BACKGROUND;
 draw();

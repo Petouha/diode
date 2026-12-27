@@ -122,10 +122,11 @@ highest one fills the height and the others follow. They go from the oldest to t
 - The large figure above them gives the selected column, and the text below it says what it counts.
 - The selected column is lit, the others are dim. One that went over its limit is red, and the text says
   so too.
+- That red column also gets a “!” before its label, for whoever does not see red.
 - A label of three or four letters. The caption under it is for what several columns share, like a year:
   only on the first of them.
 
-It only exists on Android for now.
+On the web, each column is a radio button in a `.diode-columns`.
 
 ### `SegmentMeter`: how full
 
@@ -345,13 +346,14 @@ white to black, and so do the lit dots. States keep their meaning and their orde
 | Component | Android | Web |
 | --------- | ------- | --- |
 | tiles | `TileGrid`, `Tile`, `FigureTile`, `PillTile`, `RoundTile` | `.diode-tiles`, `.diode-tile--square`, `--dial`, `--pill`, `--round`, `--banner` |
+| a figure that shrinks to fit | `DiodeText(shrinks = true)`, `FigureTile` | `<diode-fit>` |
 | dots and icons | `DotText`, `DiodeIcon` | `<diode-dots>`, `<diode-icon>` |
-| measures | `Dial`, `DotGrid`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `<diode-meter>` |
+| measures | `Dial`, `DotGrid`, `DotColumns`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>` |
 | lists | `DiodeCard`, `GroupHeader`, `ValueRow`, `AddRow`, `DiodeCheckRow` | `.diode-list`, `.diode-group`, `.diode-row` |
 | buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `.diode-icon-button` |
 | choices | `SegmentedControl`, `RoundChoice`, `DiodeChip`, `DiodeSwitchRow` | `.diode-segmented`, `.diode-rounds`, `.diode-chip`, `.diode-switch`, `.diode-check` |
 | inputs | `DiodeTextField` | `.diode-field`, `.diode-input` |
-| what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">`, `.diode-undo` |
+| what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo` |
 | money, apart | `Money`, `AmountKeypad` | `money.js`, `<diode-keypad>` |
 
 On the web, a choice is a real `<input>` and a sheet a real `<dialog>`: the keyboard, forms and screen

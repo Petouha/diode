@@ -20,7 +20,7 @@
       <ul class="diode-legend" id="legend"><li><i></i>Free</li><li><i data-tone="dim"></i>Reserved</li><li><i data-tone="signal"></i>Last added</li><li><i data-tone="unlit"></i>Spent</li></ul>
     </section>
     <div class="diode-tile diode-tile--dial"><diode-dial value="22" total="31" text="Dec" label="December 22"></diode-dial></div>
-    <button type="button" class="diode-tile diode-tile--square" data-line="Savings"><diode-dots text="Savings"></diode-dots><span><span class="diode-title" id="saved"></span><br><span class="diode-support" id="saved-note"></span></span></button>
+    <button type="button" class="diode-tile diode-tile--square" data-line="Savings"><diode-dots text="Savings"></diode-dots><span style="width:100%"><diode-fit class="diode-title" id="saved"></diode-fit><span class="diode-support" id="saved-note"></span></span></button>
   </div>
   <div id="groups" style="display:contents"></div>
 </main>
@@ -41,7 +41,7 @@
 </dialog>
 
 <script type="module">
-import { closeOnBackdrop } from "../lib/diode.js";
+import { closeOnBackdrop, closeOnPull } from "../lib/diode.js";
 import { digits, format, parse, withSymbol } from "../lib/money.js";
 import "./screen.js";
 
@@ -67,7 +67,7 @@ function draw() {
   $("legend").hidden = over;
   $("legend").style.display = over ? "none" : "";
   Object.assign($("grid"), { unlit: spent - latest, signal: latest, dim: reserved, label: `${format(spent)} spent, ${format(reserved)} reserved` });
-  $("saved").textContent = format(SAVED_BEFORE + lines.Savings);
+  $("saved").text = format(SAVED_BEFORE + lines.Savings);
   $("saved-note").textContent = `+ ${format(lines.Savings)} this month`;
   $("groups").innerHTML = GROUPS.map(([name, limit, names]) => {
     const used = total(names);
@@ -101,6 +101,7 @@ function open(line) {
 }
 
 closeOnBackdrop($("sheet"));
+closeOnPull($("sheet"));
 $("add").addEventListener("click", () => open("Groceries"));
 $("close").addEventListener("click", () => $("sheet").close());
 $("top").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));

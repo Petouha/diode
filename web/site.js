@@ -1,4 +1,4 @@
-import "./lib/diode.js";
+import { closeOnBackdrop, closeOnPull } from "./lib/diode.js";
 import { digits, format, withSymbol } from "./lib/money.js";
 import { tokens } from "./lib/tokens.js";
 import { clock } from "./screens/screen.js";
@@ -96,7 +96,7 @@ function drawUse() {
   $("#legend").style.display = over ? "none" : "";
   $("#legend").innerHTML = legend.map(([tone, name]) => `<li><i data-tone="${tone}"></i>${name}</li>`).join("");
   Object.assign($("#hero-dial"), { figure: null, ...dial });
-  [$("#tile-label").text, $("#tile-value").textContent, $("#tile-note").textContent] = tile;
+  [$("#tile-label").text, $("#tile-value").text, $("#tile-note").textContent] = tile;
 }
 
 function run(on) {
@@ -292,6 +292,65 @@ DotLegend(listOf(
   DotTone.Unlit to "Used",
 ))`,
   },
+  fit: {
+    Web: `<diode-fit class="diode-title"
+  text="1,209,840.79 km"></diode-fit>`,
+    Android: `FigureTile("Orbit", "1,209,840.79 km",
+  "since the launch, on December 2")
+
+// anywhere else
+DiodeText(figure, Diode.type.title,
+  maxLines = 1, shrinks = true)`,
+  },
+  columns: {
+    Web: `<fieldset class="diode-columns" aria-label="Month">
+  <label>
+    <input type="radio" name="month"
+      aria-label="November 2026, 11 GB, over the limit">
+    <diode-column share="0.92" label="Nov" over></diode-column>
+  </label>
+  <label>
+    <input type="radio" name="month" checked
+      aria-label="December 2026, 7 GB">
+    <diode-column share="0.58" label="Dec"></diode-column>
+  </label>
+</fieldset>`,
+    Android: `DotColumns(
+  columns = listOf(
+    DotColumn("Nov", 0.92f,
+      "November 2026, 11 GB, over the limit", over = true),
+    DotColumn("Dec", 0.58f, "December 2026, 7 GB"),
+  ),
+  selected = selected,
+  onSelect = onSelect,
+)`,
+  },
+  sheet: {
+    Web: `<dialog class="diode-sheet" id="sheet">
+  <header>
+    <span>Morning run</span>
+    <button class="diode-icon-button" aria-label="Close">
+      <diode-icon name="close"></diode-icon>
+    </button>
+  </header>
+</dialog>
+<div class="diode-undo diode-glass" role="status">
+  <span>Morning run removed</span>
+  <button>Undo</button>
+</div>
+
+import { closeOnBackdrop, closeOnPull } from "@petouha/diode";
+closeOnBackdrop(sheet);
+closeOnPull(sheet);
+sheet.showModal();`,
+    Android: `DiodeSheet(visible, "Morning run", onDismiss) {
+  DiodeDangerButton("Remove the alarm", onRemove)
+}
+UndoBar(visible, "Morning run removed", "Undo", onUndo)
+
+// without an action, it only says why
+UndoBar(visible, "Keep at least one alarm.", null) {}`,
+  },
   dial: {
     Web: `<diode-dial value="35" total="60" text="sec"></diode-dial>
 <diode-meter progress="0.75"></diode-meter>`,
@@ -344,6 +403,67 @@ function drawRange() {
 }
 $("#used").addEventListener("input", drawRange);
 drawRange();
+
+// Mobile data, month by month, with a limit of 10 GB.
+const DATA_LIMIT = 10;
+const MONTHS = [
+  ["October", 2025, 6], ["November", 2025, 5], ["December", 2025, 9], ["January", 2026, 4], ["February", 2026, 5],
+  ["March", 2026, 7], ["April", 2026, 6], ["May", 2026, 8], ["June", 2026, 6], ["July", 2026, 12], ["August", 2026, 10],
+  ["September", 2026, 3], ["October", 2026, 6], ["November", 2026, 11], ["December", 2026, 7],
+];
+const highest = Math.max(...MONTHS.map(([, , used]) => used));
+$("#months").innerHTML = MONTHS.map(([name, year, used], i) => {
+  const over = used > DATA_LIMIT;
+  const caption = i === 0 || MONTHS[i - 1][1] !== year ? year : "";
+  return `<label><input type="radio" name="month" value="${i}" ${i === MONTHS.length - 1 ? "checked" : ""} aria-label="${name} ${year}, ${used} GB${over ? ", over the limit" : ""}"><diode-column share="${used / highest}" label="${name.slice(0, 3)}" caption="${caption}" ${over ? "over" : ""}></diode-column></label>`;
+}).join("");
+function drawMonth() {
+  const [name, year, used] = MONTHS[$("#months :checked").value];
+  const over = used - DATA_LIMIT;
+  $("#month-figure").text = `${used} GB`;
+  $("#month-figure").classList.toggle("diode-over", over > 0);
+  $("#month-note").textContent = over > 0 ? `${over} GB over the limit in ${name} ${year}` : `of mobile data in ${name} ${year}, out of ${DATA_LIMIT}`;
+}
+$("#months").addEventListener("change", drawMonth);
+drawMonth();
+
+const ALARMS = [["Morning run", "6:30"], ["Work", "7:45"], ["Medication", "21:00"]];
+let alarms = ALARMS;
+let opened = null;
+let hiding = 0;
+function drawAlarms() {
+  $("#alarms").innerHTML = alarms.map(([name, time], i) => `<button type="button" class="diode-row" data-alarm="${i}"><span>${name}</span><b>${time}</b></button>`).join("");
+}
+/** `undo`: what puts things back. Without it, the bar only says why nothing happened. */
+function say(text, undo) {
+  clearTimeout(hiding);
+  $("#undo span").textContent = text;
+  $("#undo button").hidden = !undo;
+  $("#undo button").onclick = () => { undo(); drawAlarms(); $("#undo").hidden = true; };
+  $("#undo").hidden = false;
+  hiding = setTimeout(() => { $("#undo").hidden = true; }, 6000);
+}
+closeOnBackdrop($("#alarm-sheet"));
+closeOnPull($("#alarm-sheet"));
+$("#alarm-close").addEventListener("click", () => $("#alarm-sheet").close());
+$("#alarms").addEventListener("click", ({ target }) => {
+  const row = target.closest("[data-alarm]");
+  if (!row) return;
+  opened = alarms[row.dataset.alarm];
+  [$("#alarm-title").textContent, $("#alarm-time").textContent] = opened;
+  $("#undo").hidden = true;
+  $("#alarm-sheet").showModal();
+});
+$("#alarm-remove").addEventListener("click", () => {
+  $("#alarm-sheet").close();
+  if (alarms.length === 1) return say("Keep at least one alarm.");
+  const before = alarms;
+  alarms = alarms.filter((alarm) => alarm !== opened);
+  drawAlarms();
+  say(`${opened[0]} removed`, () => { alarms = before; });
+});
+$("#alarms-reset").addEventListener("click", () => { alarms = ALARMS; $("#undo").hidden = true; drawAlarms(); });
+drawAlarms();
 
 const SCREENS = {
   battery: "Turn on the power saver: the dial and the text follow. There is no main action here, so no red button.",

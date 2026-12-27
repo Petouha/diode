@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
-import { allocateDots, iconNames } from "../lib/diode.js";
+import { allocateDots, columnDots, iconNames } from "../lib/diode.js";
 import { digits, format, parse, setMoneyStyle, typeAmount } from "../lib/money.js";
 import { dotGlyphs, tokens } from "../lib/tokens.js";
 
@@ -81,6 +81,12 @@ test("one dot is one percent of the total", () => {
 test("a small part always gets its dot, going over turns everything red", () => {
   assert.equal(count([["unlit", 500], ["signal", 1]], 2000).signal, 1);
   assert.deepEqual(count([["unlit", 2001]], 2000), { signal: 100 });
+});
+
+test("a column fills with its share, something small still shows, and nothing overflows", () => {
+  assert.deepEqual([0, 0.5, 1].map((share) => columnDots(share)), [0, 21, 42]);
+  assert.equal(columnDots(0.001), 1);
+  assert.equal(columnDots(1.4), 42);
 });
 
 test("every displayed amount has its dot characters", () => {

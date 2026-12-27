@@ -15,11 +15,13 @@ export class DiodeElement extends Base {
         configurable: true,
         enumerable: true,
         get() {
+          if (type === Boolean) return this.hasAttribute(name);
           const raw = this.getAttribute(name);
           return type === Number ? Number(raw ?? 0) : (raw ?? "");
         },
         set(value) {
-          if (value == null) this.removeAttribute(name);
+          if (type === Boolean) this.toggleAttribute(name, Boolean(value));
+          else if (value == null) this.removeAttribute(name);
           else this.setAttribute(name, value);
         },
       });

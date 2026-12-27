@@ -8,7 +8,7 @@
 .diode[data-theme="dark"] { color-scheme: dark; }
 :where([class^="diode-"], [class*=" diode-"]) { box-sizing: border-box; min-width: 0; }
 :where([class^="diode-"], [class*=" diode-"]):focus-visible,
-:where(.diode-chip, .diode-segmented label, .diode-rounds label, .diode-row):has(:focus-visible) { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
+:where(.diode-chip, .diode-segmented label, .diode-rounds label, .diode-columns label, .diode-row):has(:focus-visible) { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
 
 /* --- text --- */
 .diode-display { font: var(--diode-display); letter-spacing: var(--diode-display-tracking); margin: 0; }
@@ -52,6 +52,27 @@ diode-dial [data-now] { fill: var(--diode-signal); }
 diode-dial text { font: 400 28px Geist, system-ui, sans-serif; letter-spacing: -.04em; fill: var(--diode-text); text-anchor: middle; }
 diode-dial svg svg { fill: var(--diode-text-muted); overflow: visible; }
 
+/* Too long for its width, a figure gets smaller instead of being cut. */
+diode-fit { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Periods side by side, from the oldest to the latest: a radio button each, and a strip that scrolls. */
+.diode-columns { position: relative; display: flex; border: 0; margin: 0; padding: 4px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.diode-columns label { flex: none; width: 48px; border-radius: var(--diode-radius-inner); transition: scale .16s ease-out; }
+.diode-columns label:active { scale: .96; }
+.diode-columns label:has(:focus-visible) { outline-offset: -3px; }
+diode-column { display: grid; justify-items: center; color: var(--diode-text-muted); }
+diode-column > svg { width: 33px; height: 154px; }
+diode-column > svg circle { fill: var(--diode-control); transition: fill .22s; }
+diode-column > svg [data-on] { fill: var(--diode-dot-dim); }
+/* The room above the dots of a label is for its accents. */
+diode-column > div { height: 10.5px; margin-top: 9px; font: var(--diode-support); font-size: 10px; line-height: 10.5px; white-space: nowrap; }
+diode-column > div:empty { display: none; }
+diode-column > div svg { display: block; height: 100%; overflow: visible; fill: currentColor; }
+diode-column[over] > svg [data-on] { fill: color-mix(in srgb, var(--diode-signal) 60%, transparent); }
+:checked + diode-column > :nth-child(2) { color: var(--diode-text); }
+:checked + diode-column > svg [data-on] { fill: var(--diode-text); }
+:checked + diode-column[over] > svg [data-on] { fill: var(--diode-signal); }
+
 /* --- buttons --- */
 .diode-button, .diode-icon-button { appearance: none; border: 0; margin: 0; color: var(--diode-text); background: var(--diode-control); border-radius: 999px; cursor: pointer; text-decoration: none; transition: scale .16s ease-out, background-color .16s; }
 .diode-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 24px; font: var(--diode-heading); text-align: center; }
@@ -67,8 +88,8 @@ div.diode-tile:active { scale: none; }
 @media (hover: hover) { :is(.diode-button--quiet, .diode-button--danger, .diode-icon-button--quiet):hover { background: var(--diode-control); } }
 
 /* --- choosing: real <input> elements, so the keyboard, forms and bindings just work --- */
-:is(.diode-chip, .diode-segmented label, .diode-rounds label) { position: relative; cursor: pointer; }
-:is(.diode-chip, .diode-segmented label, .diode-rounds label) input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+:is(.diode-chip, .diode-segmented label, .diode-rounds label, .diode-columns label) { position: relative; cursor: pointer; }
+:is(.diode-chip, .diode-segmented label, .diode-rounds label, .diode-columns label) input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
 .diode-chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
 .diode-chip { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 18px; border-radius: 999px; background: var(--diode-control); font: var(--diode-body); transition: background-color .16s; }
 .diode-chip:has(:checked) { background: var(--diode-filled); color: var(--diode-on-filled); }
@@ -141,19 +162,26 @@ div.diode-tile:active { scale: none; }
 .diode-bar .diode-icon-button[aria-current] { background: var(--diode-control); }
 .diode-bar > .diode-icon-button { width: 66px; height: 66px; background: var(--diode-signal); color: var(--diode-on-signal); }
 .diode-undo { position: fixed; inset: auto 12px calc(94px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; justify-content: space-between; max-width: 480px; margin-inline: auto; min-height: 56px; padding: 0 8px 0 20px; border-radius: 28px; font: var(--diode-support); }
+/* Without a button, it only says why nothing happened. */
+.diode-undo:not(:has(button:not([hidden]))) { padding-right: 20px; }
 .diode-undo[hidden] { display: none; }
-.diode-undo button { appearance: none; border: 0; background: none; color: inherit; min-height: 48px; padding: 0 14px; font: var(--diode-heading); cursor: pointer; }
+.diode-undo button:not([hidden]) { appearance: none; border: 0; background: none; color: inherit; min-height: 48px; padding: 0 14px; font: var(--diode-heading); cursor: pointer; }
 
 .diode-sheet { position: fixed; inset: auto 8px 8px; width: auto; max-width: 480px; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 20px; border: 0; border-radius: var(--diode-radius-sheet); background: var(--diode-card); color: var(--diode-text); overflow-y: auto; overscroll-behavior: contain; translate: 0 110%; transition: translate .35s cubic-bezier(.2, .8, .25, 1), overlay .35s allow-discrete, display .35s allow-discrete; }
+/* On its way out, it no longer answers: a second tap would do its action again. */
+.diode-sheet:not([open]) { pointer-events: none; }
 .diode-sheet:focus { outline: 0; }
 .diode-sheet[open] { display: grid; gap: 16px; translate: 0; }
 @starting-style { .diode-sheet[open] { translate: 0 110%; } }
 .diode-sheet::backdrop { background: var(--diode-scrim); opacity: 0; transition: opacity .25s, overlay .25s allow-discrete, display .25s allow-discrete; }
-.diode-sheet[open]::backdrop { opacity: 1; }
+.diode-sheet[open]::backdrop { opacity: calc(1 - var(--pull, 0)); }
 @starting-style { .diode-sheet[open]::backdrop { opacity: 0; } }
 .diode-sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--diode-mono); }
+/* The handle, for a sheet that can be pulled down. Drawn in the padding, it takes no room. */
+.diode-sheet[data-pulls]::before { content: ""; position: absolute; top: 8px; left: calc(50% - 18px); width: 36px; height: 4px; border-radius: 2px; background: var(--diode-outline); }
+.diode-sheet[data-pulls] > header { user-select: none; cursor: grab; }
 
 @media (prefers-reduced-motion: reduce) {
-  :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-meter i),
+  :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-column circle, .diode-columns label, diode-meter i),
   .diode-switch::after, .diode-sheet, .diode-sheet::backdrop { transition: none !important; }
 }

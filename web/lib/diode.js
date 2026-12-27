@@ -1,5 +1,7 @@
 import { DiodeElement } from "./element.js";
-import { dotGlyphs } from "./tokens.js";
+import { dotGlyphs, tokens } from "./tokens.js";
+
+const SUPPORT_REM = tokens.type.support.size / 16;
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -124,6 +126,95 @@ export class DiodeDial extends DiodeElement {
   }
 }
 
+const COLUMN_WIDE = 3;
+const COLUMN_HIGH = 14;
+
+/** How many of a column's dots are lit. Something, however small, always gets one. */
+export function columnDots(share, dots = COLUMN_WIDE * COLUMN_HIGH) {
+  return share > 0 ? Math.min(dots, Math.max(1, Math.round(share * dots))) : 0;
+}
+
+// An emoji or another alphabet has no dots, and would leave a blank: it stays in plain text.
+const columnLabel = (text) =>
+  [...text.toUpperCase()].every((char) => /\s/.test(char) || dotGlyphs[char]) ? dotsSvg(text) : `<span>${escape(text)}</span>`;
+
+/**
+ * `<diode-column share="0.6" label="Dec" caption="2026">`: one period among others, inside a `.diode-columns`.
+ * `share` is its height, from 0 to 1, where 1 is the highest of them all. `caption` is for what several columns share, like a year.
+ * `over`: it went past its limit. It turns red, with a "!" before its label for whoever does not see red.
+ * Silent: the radio button beside it says the period and its figure.
+ */
+export class DiodeColumn extends DiodeElement {
+  static props = { share: Number, label: String, caption: String, over: Boolean };
+
+  connectedCallback() {
+    super.connectedCallback();
+    // The strip opens on the selected column, without moving the page.
+    const choice = this.closest(".diode-columns > label");
+    if (choice?.querySelector(":checked")) {
+      const strip = choice.parentElement;
+      strip.scrollLeft = choice.offsetLeft - (strip.clientWidth - choice.offsetWidth) / 2;
+    }
+  }
+
+  draw() {
+    // Dots stay in place and change state, so that a new height can be seen arriving.
+    if (!this.firstElementChild) {
+      const circles = Array.from({ length: COLUMN_WIDE * COLUMN_HIGH }, (_, i) =>
+        // From the bottom up, like something that fills.
+        `<circle cx="${(i % COLUMN_WIDE) + 0.5}" cy="${COLUMN_HIGH - Math.floor(i / COLUMN_WIDE) - 0.5}" r=".4"/>`);
+      this.innerHTML = `<svg viewBox="0 0 ${COLUMN_WIDE} ${COLUMN_HIGH}">${circles.join("")}</svg><div></div><div></div>`;
+    }
+    const [dots, label, caption] = this.children;
+    const on = columnDots(this.share);
+    [...dots.children].forEach((dot, i) => dot.toggleAttribute("data-on", i < on));
+    label.innerHTML = columnLabel((this.over ? "!" : "") + this.label);
+    caption.innerHTML = this.caption && columnLabel(this.caption);
+    this.setAttribute("aria-hidden", "true");
+  }
+}
+
+/**
+ * `<diode-fit class="diode-title" text="1,209,840 km">`: a figure on one line. Too long for its width, it gets smaller
+ * instead of being cut, down to the size of the support text.
+ */
+export class DiodeFit extends DiodeElement {
+  static props = { text: String };
+
+  connectedCallback() {
+    super.connectedCallback();
+    let width = this.clientWidth;
+    this.observer = new ResizeObserver(() => {
+      // Fitting changes the height, which must not start it again.
+      if (this.clientWidth === width) return;
+      width = this.clientWidth;
+      this.fit();
+    });
+    this.observer.observe(this);
+    // Another typeface has other widths.
+    document.fonts?.ready.then(() => this.fit());
+  }
+
+  disconnectedCallback() {
+    this.observer?.disconnect();
+  }
+
+  draw() {
+    this.textContent = this.text;
+    this.fit();
+  }
+
+  fit() {
+    this.style.fontSize = "";
+    const [needed, width] = [this.scrollWidth, this.clientWidth];
+    if (!width || needed <= width) return;
+    const full = parseFloat(getComputedStyle(this).fontSize);
+    // `support` is the floor: nothing is written smaller.
+    const floor = SUPPORT_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    this.style.fontSize = `${Math.max(floor, Math.floor((full * width * 10) / needed) / 10)}px`;
+  }
+}
+
 const ICONS = {
   plus: "M12 5v14M5 12h14",
   minus: "M6 12h12",
@@ -143,6 +234,7 @@ const ICONS = {
   pause: "M9 5.5v13M15 5.5v13",
   previous: "M18 6l-9 6 9 6zM6 6v12",
   next: "M6 6l9 6-9 6zM18 6v12",
+  chart: "M6 18.5V13M12 18.5v-13M18 18.5v-9",
 };
 export const iconNames = Object.keys(ICONS);
 
@@ -160,6 +252,8 @@ DiodeDots.define("diode-dots");
 DiodeGrid.define("diode-grid");
 DiodeMeter.define("diode-meter");
 DiodeDial.define("diode-dial");
+DiodeColumn.define("diode-column");
+DiodeFit.define("diode-fit");
 DiodeIcon.define("diode-icon");
 
 /** Closes a `<dialog class="diode-sheet">` when the scrim is tapped. Call it once per sheet. */
@@ -171,4 +265,89 @@ export function closeOnBackdrop(dialog) {
       event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
     if (!inside) dialog.close();
   });
+}
+
+// Past a third of its height, or thrown faster than this (px per ms), a sheet closes. Slower, it comes back up.
+const CLOSING_SHARE = 1 / 3;
+const CLOSING_SPEED = 0.5;
+
+/**
+ * Closes a `<dialog class="diode-sheet">` when it is pulled down: by a finger anywhere, or by the mouse on its header.
+ * Content that was scrolled goes back to its top first. Call it once per sheet.
+ */
+export function closeOnPull(dialog) {
+  let start = null;
+  let pulling = false;
+  let pulled = 0;
+  let speed = 0;
+  let last = null;
+  dialog.toggleAttribute("data-pulls", true);
+
+  // Times are those of the gesture: on a busy page, its events are handled late.
+  const point = ({ clientX, clientY }) => ({ x: clientX, y: clientY });
+  const begin = ({ x, y }, time) => {
+    start = { x, y };
+    last = { y, time };
+    pulling = false;
+    pulled = speed = 0;
+  };
+  /** Whether the gesture belongs to the sheet. Upwards or sideways, it is left to the content. */
+  const move = ({ x, y }, time) => {
+    if (!start) return false;
+    const down = y - start.y;
+    if (!pulling) {
+      if (down === 0 && x === start.x) return false;
+      if (down <= Math.abs(x - start.x)) {
+        start = null;
+        return false;
+      }
+      pulling = true;
+    }
+    if (time > last.time) speed = (y - last.y) / (time - last.time);
+    last = { y, time };
+    pulled = Math.max(0, down);
+    dialog.style.transition = "none";
+    dialog.style.translate = `0 ${pulled}px`;
+    dialog.style.setProperty("--pull", Math.min(1, pulled / dialog.offsetHeight));
+    return true;
+  };
+  // The sheet leaves, or comes back, from where it was let go.
+  const letGo = () => {
+    start = null;
+    pulling = false;
+    dialog.style.transition = dialog.style.translate = "";
+    dialog.style.removeProperty("--pull");
+  };
+  const end = (time) => {
+    if (!pulling) return letGo();
+    // Held still before being let go, it was not thrown.
+    if (time - last.time > 60) speed = 0;
+    const closes = speed > CLOSING_SPEED || (pulled > dialog.offsetHeight * CLOSING_SHARE && speed > -CLOSING_SPEED);
+    letGo();
+    if (closes) dialog.close();
+  };
+
+  const scrolled = (element) => {
+    for (let at = element; at; at = at === dialog ? null : at.parentElement) if (at.scrollTop > 0) return true;
+    return false;
+  };
+  dialog.addEventListener("touchstart", ({ touches, target, timeStamp }) => {
+    if (touches.length > 1) return letGo();
+    if (!target.closest("input[type=range], textarea") && !scrolled(target)) begin(point(touches[0]), timeStamp);
+  }, { passive: true });
+  dialog.addEventListener("touchmove", (event) => {
+    if (move(point(event.touches[0]), event.timeStamp) && event.cancelable) event.preventDefault();
+  }, { passive: false });
+  dialog.addEventListener("touchend", (event) => end(event.timeStamp));
+  dialog.addEventListener("touchcancel", letGo);
+
+  const header = dialog.querySelector("header");
+  header?.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || event.target.closest("button, a, input")) return;
+    header.setPointerCapture(event.pointerId);
+    begin(point(event), event.timeStamp);
+  });
+  header?.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse") move(point(event), event.timeStamp); });
+  header?.addEventListener("pointerup", (event) => { if (event.pointerType === "mouse") end(event.timeStamp); });
+  dialog.addEventListener("close", letGo);
 }
