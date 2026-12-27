@@ -311,6 +311,7 @@ A movement answers a gesture and shows what changed.
 - A control changes in 140 ms, a step in 220, a screen in 280. Beyond that, people wait. The values
   are in `DiodeMotion`.
 - Under a finger, a control shrinks a little, then comes back. No bounce.
+- A sheet follows the finger that pulls it down. Past a third of its height, or thrown, it closes.
 - Nothing moves on its own, except what is really running: a timer, a track. A screen arrives already
   filled in. A rare moment can deserve better: a new month, a finished album.
 - When the phone turns animations off, Compose skips them: no state may depend on the end of an

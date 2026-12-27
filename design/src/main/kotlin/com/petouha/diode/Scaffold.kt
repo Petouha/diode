@@ -3,12 +3,14 @@ package com.petouha.diode
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -35,12 +37,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -51,14 +70,21 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 /*
  * Frame based on nothing-os5-concepts, (c) 2026 Yehia Seyam, MIT license
  * (docs/licenses/nothing-os5-concepts-MIT.txt).
  */
+
+/** The scrolling of the page being shown, for a page that has to bring back what just changed. */
+val LocalPageScroll = compositionLocalOf<ScrollState?> { null }
 
 /** Frame of a screen: scrolling content, a glass bottom bar, sheets on top. */
 @Composable
@@ -88,15 +114,16 @@ fun <T> DiodePages(
             { DiodeMotion.sideways(forward = depth(targetState) >= depth(initialState)) },
             label = "pages",
         ) { shown ->
+            val scroll = rememberScrollState()
             Column(
                 Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .statusBarsPadding()
                     .navigationBarsPadding()
                     .padding(start = DiodeSpace.edge, end = DiodeSpace.edge, top = 16.dp, bottom = 116.dp),
                 verticalArrangement = Arrangement.spacedBy(DiodeSpace.betweenCards),
-            ) { content(shown) }
+            ) { CompositionLocalProvider(LocalPageScroll provides scroll) { content(shown) } }
         }
         CompositionLocalProvider(LocalGlassSource provides source) {
             Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp)) { bottomBar() }
@@ -159,7 +186,49 @@ private fun BarButton(
     }
 }
 
-/** Bottom sheet. [onStepBack]: when it has several steps, goes back to the previous one. */
+// Past a third of its height, or thrown faster than this, a sheet closes. Slower, it comes back up.
+private const val CLOSING_SHARE = 1f / 3
+private val ClosingSpeed = 500.dp
+
+/** How far a finger has pulled the sheet down. The content scrolls first; what it does not use moves the sheet. */
+private class SheetDrag(private val scope: CoroutineScope, private val closingSpeed: Float) : NestedScrollConnection {
+    val offset = Animatable(0f)
+    var height by mutableIntStateOf(0)
+    var onClose: () -> Unit = {}
+
+    // A finger bringing long content back to its top must not close the sheet by going too far.
+    private var scrolled = false
+
+    private fun move(by: Float): Float {
+        val next = (offset.value + by).coerceAtLeast(0f)
+        val used = next - offset.value
+        if (used != 0f) scope.launch(start = CoroutineStart.UNDISPATCHED) { offset.snapTo(next) }
+        return used
+    }
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
+        // Going back up, the sheet returns to its place before its content scrolls.
+        if (source == NestedScrollSource.UserInput && available.y < 0 && offset.value > 0) Offset(0f, move(available.y)) else Offset.Zero
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (source != NestedScrollSource.UserInput) return Offset.Zero
+        if (consumed.y != 0f) scrolled = true
+        return if (available.y > 0 && !scrolled) Offset(0f, move(available.y)) else Offset.Zero
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        scrolled = false
+        if (offset.value == 0f) return Velocity.Zero
+        val closes = available.y > closingSpeed || (offset.value > height * CLOSING_SHARE && available.y > -closingSpeed)
+        if (closes) onClose() else scope.launch { offset.animateTo(0f, spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium), available.y) }
+        return available
+    }
+}
+
+/**
+ * Bottom sheet. It closes with its cross, a tap outside, or pulled down by a finger.
+ * [onStepBack]: when it has several steps, goes back to the previous one.
+ */
 @Composable
 fun BoxScope.DiodeSheet(
     visible: Boolean,
@@ -170,10 +239,17 @@ fun BoxScope.DiodeSheet(
 ) {
     val close = stringResource(R.string.diode_close)
     BackHandler(visible, onStepBack ?: onDismiss)
+    val scope = rememberCoroutineScope()
+    val closingSpeed = with(LocalDensity.current) { ClosingSpeed.toPx() }
+    val drag = remember(scope, closingSpeed) { SheetDrag(scope, closingSpeed) }
+    drag.onClose = onDismiss
+    // Let go, the sheet leaves from where the finger left it. The next one starts from its place.
+    LaunchedEffect(visible) { if (visible) drag.offset.snapTo(0f) }
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
         Box(
             Modifier
                 .fillMaxSize()
+                .graphicsLayer { alpha = 1f - (drag.offset.value / drag.height.coerceAtLeast(1)).coerceIn(0f, 1f) }
                 .background(Diode.colors.scrim)
                 .clickable(remember { MutableInteractionSource() }, null, onClickLabel = close, onClick = onDismiss),
         )
@@ -189,17 +265,33 @@ fun BoxScope.DiodeSheet(
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+                .onSizeChanged { drag.height = it.height }
+                .graphicsLayer { translationY = drag.offset.value }
                 .padding(8.dp)
                 .clip(DiodeShapes.sheet)
                 .background(Diode.colors.card)
                 .semantics { paneTitle = title }
+                // On its way out, it no longer answers: a second tap would do its action again.
+                .pointerInput(visible) {
+                    if (!visible) awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } }
+                }
+                .nestedScroll(drag)
                 // The sheet swallows taps, otherwise they go through to the scrim and close it.
                 .pointerInput(Unit) { detectTapGestures {} }
                 .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val handle = Diode.colors.outline
+            Row(
+                // Drawn in the padding above: the handle takes no room.
+                Modifier.drawBehind {
+                    val bar = Size(36.dp.toPx(), 4.dp.toPx())
+                    drawRoundRect(handle, Offset((size.width - bar.width) / 2, -12.dp.toPx()), bar, CornerRadius(bar.height / 2))
+                },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 DiodeText(title, Diode.type.mono, Modifier.weight(1f))
                 if (onStepBack != null) DiodeIconButton(DiodeGlyph.ChevronLeft, stringResource(R.string.diode_step_back), onStepBack)
                 DiodeIconButton(DiodeGlyph.Close, close, onDismiss)
@@ -209,9 +301,9 @@ fun BoxScope.DiodeSheet(
     }
 }
 
-/** Says what was just removed, and lets the user put it back. */
+/** Says what was just removed, and lets the user put it back. Without an [action], it only says why nothing happened. */
 @Composable
-fun BoxScope.UndoBar(visible: Boolean, message: String, action: String, onUndo: () -> Unit) {
+fun BoxScope.UndoBar(visible: Boolean, message: String, action: String?, onUndo: () -> Unit) {
     AnimatedVisibility(
         visible,
         Modifier.align(Alignment.BottomCenter),
@@ -230,7 +322,7 @@ fun BoxScope.UndoBar(visible: Boolean, message: String, action: String, onUndo: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DiodeText(message, Diode.type.support, Modifier.weight(1f))
-            Box(Modifier.heightIn(min = DiodeSpace.touch).clickable(onClick = onUndo).padding(horizontal = 14.dp), Alignment.Center) {
+            if (action != null) Box(Modifier.heightIn(min = DiodeSpace.touch).clickable(onClick = onUndo).padding(horizontal = 14.dp), Alignment.Center) {
                 DiodeText(action, Diode.type.body.copy(textDecoration = TextDecoration.Underline))
             }
         }
