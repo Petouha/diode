@@ -72,6 +72,21 @@ const MOTION = {
     });
   },
 };
+const STATES = {
+  row: true,
+  html: `<button type="button" class="diode-icon-button" id="play" aria-label="Play">
+  <diode-icon name="play"></diode-icon>
+</button>`,
+  run() {
+    const play = document.querySelector("#play");
+    play.addEventListener("click", () => {
+      const icon = play.querySelector("diode-icon");
+      const playing = icon.name === "play";
+      icon.name = playing ? "pause" : "play";
+      play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    });
+  },
+};
 let charged = false;
 const INSTALL_WEB = `npm install github:Petouha/diode`;
 const start = [
@@ -157,7 +172,10 @@ project(":design").projectDir = file("../diode/design")` })}${codeBlock({ "build
     id: "icons", name: "Icons",
     html: () => `<h1>Icons</h1><p class="lead">Outlines that take the color of the text. Tap one to copy its tag.</p>
       <div class="icons">${iconNames.map((name) => `<button type="button" data-tag='<diode-icon name="${name}"></diode-icon>'><diode-icon name="${name}"></diode-icon><span>${name}</span></button>`).join("")}</div>
-      <h2>Usage</h2>${codeBlock({ Web: `<diode-icon name="plus"></diode-icon>`, Android: `DiodeIcon(DiodeGlyph.Plus)` })}<p>An icon is silent: the button that holds it says what it does.</p>`,
+      <h2>Usage</h2>${codeBlock({ Web: `<diode-icon name="plus"></diode-icon>`, Android: `DiodeIcon(DiodeGlyph.Plus)` })}<p>An icon is silent: the button that holds it says what it does.</p>
+      <h2>Two states of one button</h2><p>Change its name: the lines of the first icon become those of the second. It works between play and pause, menu and close, plus and minus.</p>${example(STATES)}
+      <h2>When pressed</h2><p>Arrows lean the way they point, plus and the loops turn, the check draws itself. The others stay still, and so do all of them when the system asks for less motion. The still attribute turns it off for one icon.</p>`,
+    run: () => STATES.run(),
   },
 ];
 const overview = {

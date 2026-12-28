@@ -29,7 +29,7 @@ export class DiodeSlider extends HTMLElement { draw(): void }
 export class DiodeStepper extends HTMLElement { draw(): void }
 /** Fires `change`, a `CustomEvent<{ index: number }>`. */
 export class DiodeTabs extends HTMLElement { index: number }
-export class DiodeIcon extends HTMLElement { name: string }
+export class DiodeIcon extends HTMLElement { name: string; still: boolean; play(): void }
 declare global {
   interface HTMLElementTagNameMap {
     "diode-dots": DiodeDots;

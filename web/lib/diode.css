@@ -25,7 +25,7 @@ diode-dots[large] { height: clamp(56px, 16vw, 92px); }
 diode-dots svg { display: block; height: 100%; max-width: 100%; overflow: visible; fill: currentColor; }
 diode-dots circle { transform-box: fill-box; transform-origin: center; }
 diode-icon { display: inline-block; width: 24px; height: 24px; flex: none; }
-diode-icon svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+diode-icon svg { overflow: visible; display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 diode-grid { display: block; }
 diode-grid svg { display: block; width: 100%; }

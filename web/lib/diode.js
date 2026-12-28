@@ -313,13 +313,127 @@ const ICONS = {
 };
 export const iconNames = Object.keys(ICONS);
 
-/** `<diode-icon name="plus">`. Decorative: the button that holds it says what it does. */
+// What an icon does when the button that holds it is pressed: only where a movement says something.
+// An arrow leans the way it points, what goes round turns the way it is drawn. The others stay still.
+const lean = (x, y = 0) => ({ frames: [{ translate: "0 0" }, { translate: `${x}px ${y}px`, offset: 0.35 }, { translate: "0 0" }], duration: 280 });
+const turn = (degrees, duration) => ({ frames: [{ rotate: "0deg" }, { rotate: `${degrees}deg` }], duration });
+const PRESSED = {
+  "arrow-right": lean(4), "arrow-up": lean(0, -4), "chevron-left": lean(-4), "chevron-right": lean(4), "chevron-down": lean(0, 4),
+  previous: lean(-4), next: lean(4), undo: lean(-4),
+  plus: turn(90, 240), restart: turn(-360, 420), repeat: turn(180, 320),
+};
+
+// Two states of one button: each line of the first becomes a line of the second. The lines of a pair hold as many points.
+const PAIRS = [
+  {
+    play: [[13.5, 8.5, 8, 5, 8, 19, 13.5, 15.5], [13.5, 8.5, 19, 12, 19, 12, 13.5, 15.5]],
+    pause: [[9, 5.5, 9, 5.5, 9, 18.5, 9, 18.5], [15, 5.5, 15, 12, 15, 12, 15, 18.5]],
+  },
+  {
+    menu: [[4, 7, 20, 7], [4, 12, 20, 12], [4, 17, 20, 17]],
+    close: [[6.5, 6.5, 17.5, 17.5], [12, 12, 12, 12], [6.5, 17.5, 17.5, 6.5]],
+  },
+  {
+    plus: [[5, 12, 19, 12], [12, 5, 12, 19]],
+    minus: [[6, 12, 18, 12], [12, 12, 12, 12]],
+  },
+];
+const linesPath = (lines) => lines.map((points) => `M${points.map((n) => n.toFixed(2)).join(" ")}`).join("");
+
+/**
+ * `<diode-icon name="plus">`. Decorative: the button that holds it says what it does.
+ * Some icons move when their button is pressed, and change into one another when `name` changes, such as play and pause.
+ * `still` keeps it from moving.
+ */
 export class DiodeIcon extends DiodeElement {
-  static props = { name: String };
+  static props = { name: String, still: Boolean };
+  #name = null;
+  #lines = null;
+  #frame = 0;
+  #button = null;
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.#button = this.closest("button, a, label, summary");
+    this.#button?.addEventListener("click", this);
+  }
+
+  disconnectedCallback() {
+    this.#button?.removeEventListener("click", this);
+    this.#stop();
+  }
+
+  handleEvent(event) {
+    // From the keyboard, a button is pressed too often and too fast.
+    if (event.detail && !this.#frame) this.play();
+  }
+
+  /** Plays the movement of a press, if this icon has one. */
+  play() {
+    if (this.still || calm()) return;
+    const svg = this.firstElementChild;
+    const { frames, duration } = PRESSED[this.name] ?? {};
+    if (frames) {
+      this.#stop();
+      svg.animate(frames, { duration, easing: EASE });
+    } else if (this.name === "check") {
+      this.#stop();
+      this.#write();
+    }
+  }
+
+  #stop() {
+    cancelAnimationFrame(this.#frame);
+    this.#frame = 0;
+    for (const animation of this.getAnimations({ subtree: true })) animation.cancel();
+  }
+
+  /** The check draws itself, like a pen. */
+  #write() {
+    const path = this.firstElementChild.firstElementChild;
+    path.setAttribute("pathLength", "1");
+    path.animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { duration: 260, easing: EASE });
+  }
 
   draw() {
-    this.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[this.name] ?? ""}"/></svg>`;
+    const { name } = this;
+    if (name === this.#name) return;
+    const before = this.#name;
+    this.#name = name;
     this.setAttribute("aria-hidden", "true");
+    if (!this.firstElementChild) this.innerHTML = '<svg viewBox="0 0 24 24"><path/></svg>';
+    const path = this.firstElementChild.firstElementChild;
+    const pair = PAIRS.find((each) => name in each && before in each);
+    // Pressed again on its way, it leaves from where it is.
+    const from = pair && (this.#lines ?? pair[before]);
+    this.#stop();
+    this.#lines = null;
+    path.setAttribute("d", ICONS[name] ?? "");
+    if (before === null || this.still || calm()) return;
+    if (pair) this.#become(path, from, pair[name]);
+    else if (name === "check") this.#write();
+    else this.firstElementChild.animate([{ opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1 }], { duration: 160, easing: EASE });
+  }
+
+  // By hand rather than with the CSS “d” property, which Safari does not animate.
+  #become(path, from, to) {
+    let start = null;
+    const step = (now) => {
+      start ??= now;
+      const time = Math.min(1, (now - start) / 320);
+      if (time === 1) {
+        this.#frame = 0;
+        this.#lines = null;
+        path.setAttribute("d", ICONS[this.name]);
+        return;
+      }
+      const done = 1 - (1 - time) ** 3;
+      this.#lines = to.map((points, i) => points.map((n, j) => from[i][j] + (n - from[i][j]) * done));
+      path.setAttribute("d", linesPath(this.#lines));
+      this.#frame = requestAnimationFrame(step);
+    };
+    path.setAttribute("d", linesPath(from));
+    this.#frame = requestAnimationFrame(step);
   }
 }
 
