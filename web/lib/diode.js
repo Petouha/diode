@@ -307,6 +307,7 @@ const ICONS = {
   next: "M6 6l9 6-9 6zM18 6v12",
   edit: "M5 19l.5-4L15.5 5 19 8.5 9 18.5zM13.5 7L17 10.5",
   repeat: "M4.5 11V8H18M15 5l3 3-3 3M19.5 13v3H6M9 19l-3-3 3-3",
+  menu: "M4 7h16M4 12h16M4 17h16",
   "chevron-down": "M5.5 9.5L12 16l6.5-6.5",
   chart: "M6 18.5V13M12 18.5v-13M18 18.5v-9",
 };

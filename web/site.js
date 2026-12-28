@@ -228,6 +228,7 @@ addEventListener("hashchange", show);
 
 // ---- menu and search ----
 const list = $("#site-pages");
+closeOnBackdrop(list);
 $("#site-menu").addEventListener("click", () => {
   list.showModal();
   // It opens where the reader is, rather than at the top of a long list.

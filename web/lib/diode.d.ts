@@ -3,7 +3,7 @@ export type DotTone = "lit" | "dim" | "signal" | "unlit";
 export type IconName =
   | "plus" | "minus" | "close" | "check" | "backspace" | "chevron-left" | "chevron-right"
   | "arrow-up" | "arrow-right" | "home" | "undo" | "restart" | "settings" | "box"
-  | "play" | "pause" | "previous" | "next" | "chart" | "edit" | "repeat" | "chevron-down";
+  | "play" | "pause" | "previous" | "next" | "chart" | "edit" | "repeat" | "chevron-down" | "menu";
 
 export function allocateDots(parts: [DotTone, number][], total: number, count?: number): DotTone[];
 /** Returns a function that hides it. */
