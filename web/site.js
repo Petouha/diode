@@ -1,5 +1,5 @@
 import { groups } from "./components.js";
-import { closeOnBackdrop, closeOnPull, iconNames } from "./lib/diode.js";
+import { closeOnBackdrop, iconNames } from "./lib/diode.js";
 import { tokens } from "./lib/tokens.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -212,7 +212,10 @@ function show() {
     for (const head of heads) head.id = `${page.id}--${slug(head.textContent)}`;
     $("#site-toc").innerHTML = heads.length > 1 ? `<p>On this page</p>${heads.map((h) => `<a class="${h.localName}" href="#${h.id}">${h.textContent}</a>`).join("")}` : "";
     document.title = `${page.name} · Diode`;
-    for (const a of $$(".side a")) a.toggleAttribute("aria-current", a.getAttribute("href") === `#${page.id}`);
+    for (const a of $$(".side a")) {
+      if (a.getAttribute("href") === `#${page.id}`) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
     const here = $("#site-side [aria-current]");
     if (here) $("#site-side").scrollTop = here.offsetTop - $("#site-side").clientHeight / 2;
     if (!first) main.focus({ preventScroll: true });
@@ -224,11 +227,15 @@ function show() {
 addEventListener("hashchange", show);
 
 // ---- menu and search ----
-const sheet = $("#site-menu-sheet");
-closeOnBackdrop(sheet);
-closeOnPull(sheet);
-$("#site-menu").addEventListener("click", () => sheet.showModal());
-sheet.addEventListener("click", ({ target }) => { if (target.closest("a, header button")) sheet.close(); });
+const list = $("#site-pages");
+$("#site-menu").addEventListener("click", () => {
+  list.showModal();
+  // It opens where the reader is, rather than at the top of a long list.
+  $("[aria-current]", list)?.scrollIntoView({ block: "center" });
+});
+list.addEventListener("click", ({ target }) => { if (target.closest("a, button")) list.close(); });
+// The window got wide enough for the side menu.
+matchMedia("(min-width: 900px)").addEventListener("change", () => list.close());
 
 const search = $("#site-search");
 const results = $("#site-results");
