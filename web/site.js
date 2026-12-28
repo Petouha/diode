@@ -262,10 +262,7 @@ function show() {
     page.examples?.forEach((e) => e.run?.());
     const heads = page.wide ? [] : $$("h2, .example ~ h3", main);
     for (const head of heads) head.id = `${page.id}--${slug(head.textContent)}`;
-    const outline = heads.map((h) => `<a class="${h.localName}" href="#${h.id}">${h.textContent}</a>`).join("");
-    $("#site-toc").innerHTML = heads.length > 1 ? `<p>On this page</p>${outline}` : "";
-    // Where there is no room for the outline beside the page, it opens at its top.
-    if (heads.length > 2) $(".lead", main).insertAdjacentHTML("afterend", `<details class="outline"><summary>On this page<diode-icon name="chevron-down"></diode-icon></summary>${outline}</details>`);
+    $("#site-toc").innerHTML = heads.length > 1 ? `<p>On this page</p>${heads.map((h) => `<a class="${h.localName}" href="#${h.id}">${h.textContent}</a>`).join("")}` : "";
     document.title = `${page.name} · Diode`;
     for (const a of $$(".side a")) {
       if (a.getAttribute("href") === `#${page.id}`) a.setAttribute("aria-current", "page");
