@@ -277,12 +277,19 @@ export class DiodeFit extends DiodeElement {
 
   fit() {
     this.style.fontSize = "";
-    const [needed, width] = [this.scrollWidth, this.clientWidth];
-    if (!width || needed <= width) return;
-    const full = parseFloat(getComputedStyle(this).fontSize);
+    const width = this.clientWidth;
+    const text = document.createRange();
+    text.selectNodeContents(this);
+    const needed = () => text.getBoundingClientRect().width;
+    if (!width || needed() <= width) return;
+    let size = parseFloat(getComputedStyle(this).fontSize);
     // `support` is the floor: nothing is written smaller.
     const floor = SUPPORT_REM * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    this.style.fontSize = `${Math.max(floor, Math.floor((full * width * 10) / needed) / 10)}px`;
+    // Letters do not shrink exactly in proportion: measured again until it fits.
+    for (let i = 0; i < 6 && size > floor && needed() > width; i++) {
+      size = Math.max(floor, Math.floor((size * width * 10) / needed()) / 10 - 0.1);
+      this.style.fontSize = `${size}px`;
+    }
   }
 }
 
@@ -309,6 +316,7 @@ const ICONS = {
   repeat: "M4.5 11V8H18M15 5l3 3-3 3M19.5 13v3H6M9 19l-3-3 3-3",
   menu: "M4 7h16M4 12h16M4 17h16",
   "chevron-down": "M5.5 9.5L12 16l6.5-6.5",
+  "chevron-up": "M5.5 14.5L12 8l6.5 6.5",
   chart: "M6 18.5V13M12 18.5v-13M18 18.5v-9",
 };
 export const iconNames = Object.keys(ICONS);
@@ -318,9 +326,9 @@ export const iconNames = Object.keys(ICONS);
 const lean = (x, y = 0) => ({ frames: [{ translate: "0 0" }, { translate: `${x}px ${y}px`, offset: 0.35 }, { translate: "0 0" }], duration: 280 });
 const turn = (degrees, duration) => ({ frames: [{ rotate: "0deg" }, { rotate: `${degrees}deg` }], duration });
 const PRESSED = {
-  "arrow-right": lean(4), "arrow-up": lean(0, -4), "chevron-left": lean(-4), "chevron-right": lean(4), "chevron-down": lean(0, 4),
-  previous: lean(-4), next: lean(4), undo: lean(-4),
-  plus: turn(90, 240), restart: turn(-360, 420), repeat: turn(180, 320),
+  "arrow-right": lean(4), "arrow-up": lean(0, -4), "chevron-left": lean(-4), "chevron-right": lean(4),
+  previous: lean(-4), next: lean(4),
+  plus: turn(90, 240), undo: turn(-360, 420), restart: turn(-360, 420), repeat: turn(180, 320),
 };
 
 // Two states of one button: each line of the first becomes a line of the second. The lines of a pair hold as many points.
@@ -336,6 +344,10 @@ const PAIRS = [
   {
     plus: [[5, 12, 19, 12], [12, 5, 12, 19]],
     minus: [[6, 12, 18, 12], [12, 12, 12, 12]],
+  },
+  {
+    "chevron-down": [[5.5, 9.5, 12, 16, 18.5, 9.5]],
+    "chevron-up": [[5.5, 14.5, 12, 8, 18.5, 14.5]],
   },
 ];
 const linesPath = (lines) => lines.map((points) => `M${points.map((n) => n.toFixed(2)).join(" ")}`).join("");
@@ -602,10 +614,10 @@ export function monthDays(year, month, start = 1) {
  * `<diode-calendar value="2026-12-22" marks="2026-12-03 2026-12-24">`: a month, one dot per day.
  * The chosen day is lit, today is red, the `marks` are dim. `min` and `max` are the first and last days that can be chosen.
  * `month` ("2026-12") is the one it shows. `start="0"` begins weeks on Sunday. Names of days and months follow the `lang` of the page.
- * `previous` and `next` are what a screen reader says for the two arrows. Fires `change`; `event.detail.value` is the day.
+ * `previous` and `next` are what a screen reader says for the two arrows, `marked` what it adds to a marked day. Fires `change`; `event.detail.value` is the day.
  */
 export class DiodeCalendar extends DiodeElement {
-  static props = { value: String, month: String, marks: String, min: String, max: String, start: String, previous: String, next: String };
+  static props = { value: String, month: String, marks: String, min: String, max: String, start: String, previous: String, next: String, marked: String };
   #focused = "";
 
   connectedCallback() {
@@ -697,7 +709,7 @@ export class DiodeCalendar extends DiodeElement {
       button.disabled = !open(day);
       button.tabIndex = day === reachable ? 0 : -1;
       button.setAttribute("aria-pressed", day === this.value);
-      button.setAttribute("aria-label", write(day, { weekday: "long", day: "numeric", month: "long" }));
+      button.setAttribute("aria-label", write(day, { weekday: "long", day: "numeric", month: "long" }) + (marks.has(day) ? `, ${this.marked || "marked"}` : ""));
       if (day === now) button.setAttribute("aria-current", "date");
       else button.removeAttribute("aria-current");
     });

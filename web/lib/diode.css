@@ -74,13 +74,13 @@ diode-calendar > header > div { flex: 1; padding-left: 6px; }
 diode-calendar > header span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 diode-calendar > header > div svg { display: block; height: 14px; overflow: visible; fill: currentColor; }
 diode-calendar > header button:disabled { opacity: .3; cursor: default; }
-diode-calendar > :is([data-week], [data-days]) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+diode-calendar > :is([data-week], [data-days]) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 diode-calendar > [data-week] { color: var(--diode-text-muted); text-align: center; }
 diode-calendar [data-day] { appearance: none; position: relative; aspect-ratio: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--diode-control); color: var(--diode-text); font: var(--diode-support); font-variant-numeric: tabular-nums; cursor: pointer; transition: scale .16s var(--ease), background-color .22s calc(var(--i) * 5ms), color .22s calc(var(--i) * 5ms); }
 diode-calendar [data-day]:active { scale: .92; }
 /* An answer to a finger does not wait for the wave. */
 diode-calendar [data-days]:active [data-day], diode-calendar [data-day]:focus { transition-delay: 0s; }
-diode-calendar [data-mark] { background: var(--diode-dot-dim); }
+diode-calendar [data-mark] { background: var(--diode-outline); color: light-dark(var(--diode-on-signal), var(--diode-on-filled)); }
 diode-calendar [data-now] { background: var(--diode-signal); color: var(--diode-on-signal); }
 diode-calendar [data-day][aria-pressed="true"] { background: var(--diode-filled); color: var(--diode-on-filled); }
 diode-calendar [data-now][aria-pressed="true"]::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--diode-signal); }
@@ -161,6 +161,7 @@ div.diode-tile:active { scale: none; }
 
 .diode-switch { appearance: none; flex: none; position: relative; width: 56px; height: 32px; margin: 0; border: 2px solid var(--diode-outline); border-radius: 16px; background: transparent; cursor: pointer; transition: background-color .2s; }
 .diode-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--diode-outline); transition: translate .22s var(--ease); }
+.diode-switch::before { content: ""; position: absolute; inset: -10px -2px; }
 .diode-switch:checked { background: var(--diode-filled); border-color: var(--diode-filled); }
 .diode-switch:checked::after { translate: 24px; background: var(--diode-on-filled); }
 .diode-check { appearance: none; flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin: 0; border: 2px solid var(--diode-outline); border-radius: 50%; cursor: pointer; transition: background-color .14s, border-color .14s; }
@@ -183,7 +184,8 @@ textarea.diode-input { display: block; min-height: 120px; padding: 16px 24px; bo
 .diode-select { position: relative; display: block; }
 .diode-select select { appearance: none; display: block; width: 100%; min-height: 60px; margin: 0; padding: 0 60px 0 24px; border: 2px solid transparent; border-radius: 999px; background: var(--diode-card); color: var(--diode-text); font: var(--diode-body); text-align: start; text-overflow: ellipsis; cursor: pointer; }
 .diode-select select:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
-.diode-select > diode-icon { position: absolute; right: 20px; top: calc(50% - 12px); color: var(--diode-text-muted); pointer-events: none; }
+.diode-select > diode-icon { position: absolute; right: 20px; top: calc(50% - 12px); color: var(--diode-text-muted); pointer-events: none; transition: rotate .22s var(--ease); }
+.diode-select:has(select:open) > diode-icon { rotate: 180deg; }
 @supports (appearance: base-select) {
   .diode-select select, .diode-select select::picker(select) { appearance: base-select; }
   .diode-select select { display: flex; align-items: center; }
@@ -290,7 +292,7 @@ diode-tabs [role="tab"]:focus-visible { outline: 3px solid var(--diode-outline);
 @media (prefers-reduced-motion: reduce) {
   :where([class^="diode-"], [class*=" diode-"], diode-grid circle, diode-column circle, .diode-columns label, diode-meter i),
   .diode-button[aria-busy="true"]::before, diode-countdown[data-done] circle { animation: none; }
-  .diode-segmented::before, .diode-check::after, diode-dial [data-hand], diode-calendar [data-day], diode-slider input::-webkit-slider-thumb,
+  .diode-segmented::before, .diode-check::after, .diode-select > diode-icon, diode-dial [data-hand], diode-calendar [data-day], diode-slider input::-webkit-slider-thumb,
   diode-curve circle { transition: none !important; }
   diode-tabs [role="tab"], diode-tabs [role="tab"]::after,
   .diode-switch::after, .diode-sheet, .diode-sheet::backdrop { transition: none !important; }

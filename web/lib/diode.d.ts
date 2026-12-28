@@ -3,7 +3,7 @@ export type DotTone = "lit" | "dim" | "signal" | "unlit";
 export type IconName =
   | "plus" | "minus" | "close" | "check" | "backspace" | "chevron-left" | "chevron-right"
   | "arrow-up" | "arrow-right" | "home" | "undo" | "restart" | "settings" | "box"
-  | "play" | "pause" | "previous" | "next" | "chart" | "edit" | "repeat" | "chevron-down" | "menu";
+  | "play" | "pause" | "previous" | "next" | "chart" | "edit" | "repeat" | "chevron-down" | "chevron-up" | "menu";
 
 export function allocateDots(parts: [DotTone, number][], total: number, count?: number): DotTone[];
 /** Returns a function that hides it. */
@@ -21,7 +21,7 @@ export class DiodeDial extends HTMLElement { value: number; total: number; figur
 export class DiodeColumn extends HTMLElement { share: number; label: string; caption: string; over: boolean }
 export class DiodeFit extends HTMLElement { text: string }
 /** Fires `change`, a `CustomEvent<{ value: string }>`. Days are written “2026-12-22”. */
-export class DiodeCalendar extends HTMLElement { value: string; month: string; marks: string; min: string; max: string; start: string; previous: string; next: string }
+export class DiodeCalendar extends HTMLElement { value: string; month: string; marks: string; min: string; max: string; start: string; previous: string; next: string; marked: string }
 export class DiodeCurve extends HTMLElement { values: string; min: number; max: number; rows: number; now: boolean; label: string }
 /** Fires `tick`, a `CustomEvent<{ left: number }>`, and `end`. */
 export class DiodeCountdown extends HTMLElement { total: number; left: number; running: boolean; label: string }

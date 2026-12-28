@@ -11,19 +11,22 @@
 <link rel="stylesheet" href="lib/diode.css">
 <link rel="stylesheet" href="lib/money.css">
 <link rel="stylesheet" href="site.css">
+<script>try { const theme = localStorage.getItem("diode-theme"); if (theme) document.documentElement.dataset.theme = theme; } catch {}</script>
 </head>
 <body>
-<a class="skip" href="#site-main">Skip to the content</a>
+<a class="skip" href="#introduction">Skip to the content</a>
 <header class="top">
   <button type="button" class="diode-icon-button diode-icon-button--quiet menu" id="site-menu" aria-label="Menu"><diode-icon name="menu"></diode-icon></button>
   <a class="name" href="#introduction">Diode</a>
-  <button type="button" class="tool find" id="site-find"><span>Search</span><kbd>/</kbd></button>
+  <button type="button" class="tool find" id="site-find"><span>Search</span><kbd>Ctrl K</kbd></button>
   <button type="button" class="tool" id="site-theme"></button>
   <a class="tool" href="https://github.com/Petouha/diode">GitHub</a>
 </header>
 <div class="shell">
   <nav class="side" id="site-side" aria-label="Documentation"></nav>
-  <main id="site-main" tabindex="-1"></main>
+  <main id="site-main" tabindex="-1">
+    <noscript><h1>Diode</h1><p class="lead">These pages show live components, so they need JavaScript. The code and the design rules can be read on <a href="https://github.com/Petouha/diode">GitHub</a>.</p></noscript>
+  </main>
   <nav class="toc" id="site-toc" aria-label="On this page"></nav>
 </div>
 
@@ -32,9 +35,10 @@
   <nav class="side" aria-label="Menu"></nav>
 </dialog>
 <dialog class="search" id="site-search" aria-label="Search">
-  <input class="diode-input" id="site-query" type="search" placeholder="Search components" aria-label="Search components" autocomplete="off">
+  <div class="query"><input class="diode-input" id="site-query" type="search" placeholder="Search the docs" aria-label="Search the docs" autocomplete="off"><button type="button" class="diode-icon-button diode-icon-button--quiet" id="site-search-close" aria-label="Close"><diode-icon name="close"></diode-icon></button></div>
   <div id="site-results"></div>
 </dialog>
+<p class="spoken" id="site-status" role="status"></p>
 <script type="module" src="site.js"></script>
 </body>
 </html>

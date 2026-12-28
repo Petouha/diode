@@ -17,7 +17,7 @@ export const groups = [
     name: "Actions",
     components: [
       {
-        id: "button", name: "Button",
+        id: "button", name: "Button", keywords: "cta submit loading spinner",
         text: "A pill that starts an action. Its weight says how much that action matters.",
         thumb: `<button class="diode-button diode-button--primary">Start the timer</button>`,
         examples: [
@@ -63,7 +63,7 @@ DiodeButton("New alarm", onNew)` },
           { title: "Disabled", row: true, html: `<button type="button" class="diode-button diode-button--primary" disabled>Save</button>`,
             android: `DiodeButton("Save", onSave, emphasis = Emphasis.Primary, enabled = false)` },
           { title: "As a link", text: "The same classes work on a link.", row: true, web: true,
-            html: `<a class="diode-button" href="#button">Read the rules</a>` },
+            html: `<a class="diode-button" href="#list">See the lists</a>` },
         ],
         api: [
           [".diode-button", "class", "", "The secondary button, on a <button> or an <a>."],
@@ -88,7 +88,7 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         rules: ["Say a verb and its object: “Start the timer”, not “OK”.", "Never put dots in a button.", "A destructive action is never filled."],
       },
       {
-        id: "icon-button", name: "Icon button",
+        id: "icon-button", name: "Icon button", keywords: "round",
         text: "A round button with an icon alone, and a name for screen readers.",
         thumb: `<button class="diode-icon-button"><diode-icon name="settings"></diode-icon></button><button class="diode-icon-button"><diode-icon name="close"></diode-icon></button>`,
         examples: [
@@ -115,7 +115,7 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     name: "Choices",
     components: [
       {
-        id: "segmented", name: "Segmented control",
+        id: "segmented", name: "Segmented control", keywords: "radio toggle group picker",
         text: "Picks one of two to four words, all visible. Real radio buttons underneath.",
         thumb: `<fieldset class="diode-segmented"><label><input type="radio" name="s">Week</label><label><input type="radio" name="s" checked>Month</label></fieldset>`,
         examples: [{
@@ -130,7 +130,7 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         rules: ["Two to four short words. Beyond that, use chips."],
       },
       {
-        id: "rounds", name: "Round choice",
+        id: "rounds", name: "Round choice", keywords: "radio icon",
         text: "Picks between ideas that have an icon, with their name underneath.",
         thumb: `<fieldset class="diode-rounds"><label><input type="radio" name="r"><diode-icon name="restart"></diode-icon>Every day</label><label><input type="radio" name="r" checked><diode-icon name="check"></diode-icon>Only once</label></fieldset>`,
         examples: [{
@@ -153,7 +153,7 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 RoundOption(glyph: DiodeGlyph, label: String)`,
       },
       {
-        id: "chip", name: "Chip",
+        id: "chip", name: "Chip", keywords: "tag pill filter badge",
         text: "Picks one among a few, and wraps when there is no room.",
         thumb: `<fieldset class="diode-chips"><label class="diode-chip"><input type="radio" name="c" checked>Bedroom</label><label class="diode-chip"><input type="radio" name="c">Office</label></fieldset>`,
         examples: [
@@ -180,7 +180,7 @@ RoundOption(glyph: DiodeGlyph, label: String)`,
         android: `DiodeChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier)`,
       },
       {
-        id: "switch", name: "Switch",
+        id: "switch", name: "Switch", keywords: "toggle on off",
         text: "Turns something on or off, right away. The whole row is clickable.",
         thumb: `<input type="checkbox" class="diode-switch" checked><input type="checkbox" class="diode-switch">`,
         examples: [
@@ -203,7 +203,7 @@ DiodeSwitchRow("Vibrate only", vibrates, onVibrate)` },
         rules: ["If a button has to confirm the choice, use a checkbox."],
       },
       {
-        id: "checkbox", name: "Checkbox",
+        id: "checkbox", name: "Checkbox", keywords: "check tick todo",
         text: "Prepares a list that a button will confirm. What is left out is crossed out.",
         thumb: `<input type="checkbox" class="diode-check" checked><input type="checkbox" class="diode-check">`,
         examples: [{
@@ -231,7 +231,7 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
     name: "Inputs",
     components: [
       {
-        id: "field", name: "Text field",
+        id: "field", name: "Text field", keywords: "input form text error validation",
         text: "For names, searches and short texts.",
         thumb: `<input class="diode-input" placeholder="Morning run">`,
         examples: [
@@ -261,7 +261,7 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         rules: ["“Give the alarm a name.”, not “Invalid field”."],
       },
       {
-        id: "textarea", name: "Text area", isNew: true, webOnly: true,
+        id: "textarea", name: "Text area", keywords: "multiline input form", webOnly: true,
         text: "For a longer text. It grows with what is typed.",
         thumb: `<textarea class="diode-input">Bring the blue notebook.</textarea>`,
         examples: [{ html: `<div class="diode-field">
@@ -272,7 +272,7 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         rules: ["A browser that cannot grow it shows a scroll bar instead."],
       },
       {
-        id: "select", name: "Select", isNew: true, webOnly: true,
+        id: "select", name: "Select", keywords: "dropdown menu combobox picker list", webOnly: true,
         text: "Picks one in a longer list. A real select, so phones and the keyboard handle it as usual.",
         thumb: `<div class="diode-select" style="width:100%"><select><option>Paris</option></select><diode-icon name="chevron-down"></diode-icon></div>`,
         examples: [{ html: `<div class="diode-field">
@@ -292,7 +292,7 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         rules: ["Up to four short choices, a segmented control or chips show them all at once."],
       },
       {
-        id: "slider", name: "Slider", isNew: true, webOnly: true,
+        id: "slider", name: "Slider", keywords: "range volume", webOnly: true,
         text: "Sets a value by feel, on a row of dots that light up to the thumb.",
         thumb: `<diode-slider style="width:100%"><input type="range" value="60"></diode-slider>`,
         examples: [
@@ -313,7 +313,7 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         rules: ["Always write the value beside it.", "For an exact number, use a stepper."],
       },
       {
-        id: "stepper", name: "Stepper", isNew: true, webOnly: true,
+        id: "stepper", name: "Stepper", keywords: "number quantity counter spinner", webOnly: true,
         text: "A small number, one step at a time. It can also be typed.",
         thumb: `<diode-stepper><button class="diode-icon-button"><diode-icon name="minus"></diode-icon></button><input type="number" value="2"><button class="diode-icon-button"><diode-icon name="plus"></diode-icon></button></diode-stepper>`,
         examples: [
@@ -336,11 +336,15 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         api: [["<input type=\"number\">", "child", "", "Between the two buttons. Its min, max and step apply."], ["input, change", "event", "", "Fired by the input, whether it was typed or stepped."], ["draw()", "method", "", "Call it after setting the value from a script."]],
       },
       {
-        id: "calendar", name: "Dot calendar", isNew: true, webOnly: true,
+        id: "calendar", name: "Dot calendar", keywords: "date picker datepicker month day", isNew: true, webOnly: true,
         text: "A month, one dot per day. The chosen day is lit, today is red.",
         thumb: `<diode-calendar value="2026-12-22" marks="2026-12-03 2026-12-10 2026-12-17" style="width:270px"></diode-calendar>`,
         examples: [
-          { width: 330, html: `<diode-calendar id="day" value="2026-12-22" marks="2026-12-03 2026-12-10 2026-12-17"></diode-calendar>
+          { width: 330, html: `<diode-calendar id="day" value="2026-12-22" marks="2026-12-03 2026-12-10 2026-12-17" marked="rehearsal"></diode-calendar>
+<ul class="diode-legend">
+  <li><i data-tone="dim"></i>Rehearsal</li>
+  <li><i data-tone="signal"></i>Today</li>
+</ul>
 <p class="diode-support" id="day-text" role="status">2026-12-22</p>`,
             run() {
               document.querySelector("#day").addEventListener("change", (event) => {
@@ -354,11 +358,11 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
   <diode-calendar month="2027-02" previous="Mois précédent" next="Mois suivant"></diode-calendar>
 </div>` },
         ],
-        api: [["value", "attribute", "\"\"", "The chosen day, as 2026-12-22."], ["month", "attribute", "that of the value, or today", "The month it shows, as 2026-12."], ["marks", "attribute", "\"\"", "Days that hold something, separated by spaces."], ["min, max", "attribute", "\"\"", "The first and last days that can be chosen."], ["start", "attribute", "1", "The first day of the week: 1 for Monday, 0 for Sunday."], ["previous, next", "attribute", "in English", "The spoken names of the two arrows."], ["change", "event", "", "Its detail holds { value }."]],
+        api: [["value", "attribute", "\"\"", "The chosen day, as 2026-12-22."], ["month", "attribute", "that of the value, or today", "The month it shows, as 2026-12."], ["marks", "attribute", "\"\"", "Days that hold something, separated by spaces."], ["min, max", "attribute", "\"\"", "The first and last days that can be chosen."], ["start", "attribute", "1", "The first day of the week: 1 for Monday, 0 for Sunday."], ["previous, next", "attribute", "in English", "The spoken names of the two arrows."], ["marked", "attribute", "\"marked\"", "What a screen reader adds to a marked day."], ["change", "event", "", "Its detail holds { value }."]],
         rules: ["Say what the marks stand for, near the calendar.", "The arrow keys move by a day or a week, Page Up and Page Down by a month."],
       },
       {
-        id: "keypad", name: "Amount keypad",
+        id: "keypad", name: "Amount keypad", keywords: "money currency amount price",
         text: "Replaces the keyboard whenever money is typed, and cannot produce an invalid amount. In the money module.",
         thumb: `<p class="diode-display">$42.5</p>`,
         examples: [{
@@ -388,7 +392,7 @@ import "@petouha/diode/money";`,
     name: "Measures",
     components: [
       {
-        id: "dot-text", name: "Dot text",
+        id: "dot-text", name: "Dot text", keywords: "font matrix figure number label",
         text: "Large, the figure the screen exists for. Small, a label of a few short words.",
         thumb: `<diode-dots text="72%" style="height:52px"></diode-dots>`,
         examples: [
@@ -407,7 +411,7 @@ import "@petouha/diode/money";`,
         rules: ["One large figure per screen.", "Never a sentence, never a button."],
       },
       {
-        id: "dot-grid", name: "Dot grid",
+        id: "dot-grid", name: "Dot grid", keywords: "chart graph progress percentage waffle",
         text: "A whole in a hundred dots, whatever the unit. Each dot is worth 1%.",
         thumb: `<diode-grid total="100" unlit="59" signal="4"></diode-grid>`,
         examples: [
@@ -435,6 +439,7 @@ DotLegend(listOf(
 ))` },
           { title: "When the value changes", text: "The change spreads from dot to dot.", web: true,
             html: `<diode-grid id="battery" total="100" unlit="40"></diode-grid>
+<ul class="diode-legend"><li><i></i>Left</li><li><i data-tone="unlit"></i>Used</li></ul>
 <button type="button" class="diode-button" id="use">Use 10%</button>`,
             run() {
               const battery = document.querySelector("#battery");
@@ -460,7 +465,7 @@ DotLegend(entries: List<Pair<DotTone, String>>, modifier: Modifier = Modifier)`,
         rules: ["Always with its legend: nobody can guess what a dot stands for.", "The lit dots count the same thing as the large figure above them."],
       },
       {
-        id: "dot-columns", name: "Dot columns", isNew: true,
+        id: "dot-columns", name: "Dot columns", keywords: "chart graph bar histogram",
         text: "The same thing several times, like months or rides, to compare them and pick one.",
         thumb: `<fieldset class="diode-columns">${months.slice(1).map((m) => column(m, m[0] === "Dec")).join("")}</fieldset>`,
         examples: [
@@ -497,7 +502,7 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
         rules: ["From the oldest to the latest.", "Going over is also said in words."],
       },
       {
-        id: "curve", name: "Dot curve", isNew: true, webOnly: true,
+        id: "curve", name: "Dot curve", keywords: "chart graph line sparkline", isNew: true, webOnly: true,
         text: "How something went: one column of dots per value, from the oldest to the latest.",
         thumb: `<diode-curve now values="2 3 3 5 6 5 7 8 7 5 4 5 6 8 9 8" style="width:210px"></diode-curve>`,
         examples: [
@@ -518,7 +523,7 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
         rules: ["It shows a shape, not exact values: write the one that matters beside it.", "To pick a period, use dot columns."],
       },
       {
-        id: "countdown", name: "Countdown", isNew: true, webOnly: true,
+        id: "countdown", name: "Countdown", keywords: "timer clock time", isNew: true, webOnly: true,
         text: "The time left, in large dots and on a grid. At zero, a wave of light crosses it.",
         thumb: `<diode-dots text="24:59" style="height:44px"></diode-dots>`,
         examples: [
@@ -547,7 +552,7 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
         rules: ["It follows the clock: a tab left in the background stays right.", "Say in words what happens at zero."],
       },
       {
-        id: "dial", name: "Dial",
+        id: "dial", name: "Dial", keywords: "gauge clock circle radial",
         text: "Something that comes in steps: one tick each, and a red dot on the current one.",
         thumb: `<diode-dial value="22" total="31" text="Dec" style="width:120px"></diode-dial>`,
         examples: [
@@ -568,7 +573,7 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
         rules: ["Beyond 60 steps the ticks merge: use a dot grid."],
       },
       {
-        id: "meter", name: "Meter",
+        id: "meter", name: "Meter", keywords: "progress bar",
         text: "How full something is, in ten segments: enough to compare, too few to look for a figure.",
         thumb: `<diode-meter progress="0.75"></diode-meter>`,
         examples: [
@@ -585,7 +590,7 @@ DiodeText("16 GB left of 64 GB", Diode.type.support)` },
         rules: ["Only when there is a limit.", "It is silent: the text beside it gives the figure."],
       },
       {
-        id: "fit", name: "Fitted figure", isNew: true,
+        id: "fit", name: "Fitted figure", keywords: "shrink autosize text",
         text: "A figure on one line that gets smaller when it is too long, instead of being cut.",
         thumb: `<diode-fit class="diode-title" text="1,209,840 km" style="width:100%"></diode-fit>`,
         examples: [{ width: 200,
@@ -601,7 +606,7 @@ DiodeText("16 GB left of 64 GB", Diode.type.support)` },
     name: "Layout",
     components: [
       {
-        id: "tiles", name: "Tiles",
+        id: "tiles", name: "Tiles", keywords: "card grid bento widget layout",
         text: "Four shapes on a four-column grid: round, pill, square and banner. One tile, one idea.",
         thumb: `<div class="diode-tiles" style="width:100%"><div class="diode-tile diode-tile--pill"><span class="diode-heading">9 days</span></div><div class="diode-tile diode-tile--round diode-tile--primary"><diode-icon name="plus"></diode-icon></div><div class="diode-tile diode-tile--round diode-tile--signal"><diode-icon name="minus"></diode-icon></div></div>`,
         examples: [
@@ -642,6 +647,11 @@ DiodeText("16 GB left of 64 GB", Diode.type.support)` },
     <diode-dots large text="37%"></diode-dots>
     <p class="diode-body">about 9 hours left</p>
     <diode-grid total="100" unlit="59" signal="4" label="37% left"></diode-grid>
+    <ul class="diode-legend">
+      <li><i></i>Left</li>
+      <li><i data-tone="signal"></i>Last hour</li>
+      <li><i data-tone="unlit"></i>Used</li>
+    </ul>
   </section>
 </div>`,
             android: `TileGrid {
@@ -650,6 +660,7 @@ DiodeText("16 GB left of 64 GB", Diode.type.support)` },
       DotText("37%", maxPitch = 9.dp)
       DiodeText("about 9 hours left")
       DotGrid(parts, total = 100, description = "37% left")
+      DotLegend(listOf(DotTone.Lit to "Left", DotTone.Signal to "Last hour", DotTone.Unlit to "Used"))
     }
   }
 }` },
@@ -663,7 +674,7 @@ RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = RoundTone.Rest, on
         rules: ["If a tile shows two ideas, it is two tiles.", "A round tile holds an icon, never text."],
       },
       {
-        id: "tabs", name: "Tabs", isNew: true, webOnly: true,
+        id: "tabs", name: "Tabs", keywords: "navigation panel", webOnly: true,
         text: "Several views in the same place. A dot marks the current one.",
         thumb: `<diode-tabs><div role="tablist"><button role="tab" aria-selected="true">Today</button><button role="tab">Week</button></div></diode-tabs>`,
         examples: [{ html: `<diode-tabs>
@@ -685,7 +696,7 @@ RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = RoundTone.Rest, on
         rules: ["Tabs change what is shown. To choose a value, use a segmented control."],
       },
       {
-        id: "list", name: "List",
+        id: "list", name: "List", keywords: "rows table settings group",
         text: "Rows as plates, close together, with large corners at both ends. No lines.",
         thumb: `<div class="diode-list" style="width:100%"><div class="diode-row"><span>Holidays</span><b>31 GB</b></div><div class="diode-row"><span>Videos</span><b>7 GB</b></div></div>`,
         examples: [
@@ -733,7 +744,7 @@ AddRow(text: String, onClick: () -> Unit)`,
     name: "Overlays",
     components: [
       {
-        id: "sheet", name: "Sheet", isNew: true,
+        id: "sheet", name: "Sheet", keywords: "modal dialog drawer bottom popup",
         text: "A panel that comes from the bottom. It closes with its cross, a tap outside, or pulled down.",
         thumb: `<button class="diode-button">Open the sheet</button>`,
         examples: [{ row: true,
@@ -772,7 +783,7 @@ AddRow(text: String, onClick: () -> Unit)`,
         rules: ["Its main action is its last element.", "Removing something needs no sheet: use the undo bar."],
       },
       {
-        id: "undo-bar", name: "Undo bar", isNew: true,
+        id: "undo-bar", name: "Undo bar", keywords: "snackbar notification",
         text: "Says what was just removed and puts it back. It replaces the “Are you sure?”.",
         thumb: `<div class="diode-undo diode-glass" style="position:static;width:100%"><span>Alarm removed</span><button>Undo</button></div>`,
         examples: [
@@ -792,7 +803,7 @@ AddRow(text: String, onClick: () -> Unit)`,
         rules: ["For what cannot be undone, use a sheet that says what will be lost."],
       },
       {
-        id: "toast", name: "Toast", isNew: true, webOnly: true,
+        id: "toast", name: "Toast", keywords: "snackbar notification alert message", webOnly: true,
         text: "Says briefly what just happened, from one line of script. It looks like the undo bar, and handles its own time.",
         thumb: `<div class="diode-undo diode-glass" style="position:static;width:100%"><span>Alarm saved</span></div>`,
         examples: [
@@ -816,7 +827,7 @@ AddRow(text: String, onClick: () -> Unit)`,
         rules: ["Never for an error that needs an answer: it leaves by itself.", "One at a time."],
       },
       {
-        id: "floating-bar", name: "Floating bar",
+        id: "floating-bar", name: "Floating bar", keywords: "navigation navbar tab bar fab menu",
         text: "Navigation on glass, with the main action of the screen beside it: the only red button.",
         thumb: `<div class="diode-bar" style="position:static"><nav class="diode-glass"><button class="diode-icon-button" aria-current="page"><diode-icon name="home"></diode-icon></button><button class="diode-icon-button"><diode-icon name="chart"></diode-icon></button></nav><button class="diode-icon-button"><diode-icon name="plus"></diode-icon></button></div>`,
         examples: [{ stage: 180,

@@ -3,4 +3,5 @@ html { scrollbar-width: none; }
 body { margin: 0; }
 main { display: grid; gap: 12px; max-width: 480px; margin: auto; padding: 52px 14px 116px; }
 h1 { padding: 0 6px 10px; }
+.back { position: absolute; top: 8px; padding: 12px 6px; color: var(--diode-text-muted); font: var(--diode-support); }
 .left { display: grid; gap: 14px; }
