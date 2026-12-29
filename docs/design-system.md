@@ -128,6 +128,17 @@ highest one fills the height and the others follow. They go from the oldest to t
 
 On the web, each column is a radio button in a `.diode-columns`.
 
+### `DiodeCalendar`: day by day
+
+One round per day, in weeks. The more a day holds, the more its round stands out: nothing, unlit, dim, lit.
+
+- Three tones at most, and `DotLegend` says where each one starts. A shade gives an order, not a figure: the
+  figure shows when a day is touched.
+- The red dot is today. The ring is the selected day, and leaves its round readable.
+- It can start and end on any date: a billing period reads like a month.
+
+On the web, `<diode-calendar>` only marks a day or not, for now.
+
 ### `SegmentMeter`: how full
 
 Ten segments: enough to compare, too few to look for an exact figure. It takes a proportion, from 0 to
@@ -351,12 +362,12 @@ white to black, and so do the lit dots. States keep their meaning and their orde
 | tiles | `TileGrid`, `Tile`, `FigureTile`, `PillTile`, `RoundTile` | `.diode-tiles`, `.diode-tile--square`, `--dial`, `--pill`, `--round`, `--banner` |
 | a figure that shrinks to fit | `DiodeText(shrinks = true)`, `FigureTile` | `<diode-fit>` |
 | dots and icons | `DotText`, `DiodeIcon` | `<diode-dots>`, `<diode-icon>` |
-| measures | `Dial`, `DotGrid`, `DotColumns`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>`; web only: `<diode-curve>`, `<diode-countdown>` |
+| measures | `Dial`, `DotGrid`, `DotColumns`, `DiodeCalendar`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>`, `<diode-calendar>`; web only: `<diode-curve>`, `<diode-countdown>` |
 | lists | `DiodeCard`, `GroupHeader`, `ValueRow`, `AddRow`, `DiodeCheckRow` | `.diode-list`, `.diode-group`, `.diode-row` |
 | buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `.diode-icon-button`; web only: `--small`, `--large`, `aria-busy` |
 | tabs | not yet | `<diode-tabs>` |
 | choices | `SegmentedControl`, `RoundChoice`, `DiodeChip`, `DiodeSwitchRow` | `.diode-segmented`, `.diode-rounds`, `.diode-chip`, `.diode-switch`, `.diode-check` |
-| inputs | `DiodeTextField` | `.diode-field`, `.diode-input`; web only: `.diode-select`, `<diode-slider>`, `<diode-stepper>`, `<diode-calendar>`, on a `<textarea>` |
+| inputs | `DiodeTextField` | `.diode-field`, `.diode-input`; web only: `.diode-select`, `<diode-slider>`, `<diode-stepper>`, on a `<textarea>` |
 | what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo`; web only: `toast()` |
 | money, apart | `Money`, `AmountKeypad` | `money.js`, `<diode-keypad>` |
 

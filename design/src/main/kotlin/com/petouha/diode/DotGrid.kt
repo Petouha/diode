@@ -64,7 +64,7 @@ fun allocateDots(parts: List<DotPart>, total: Long, dots: Int): List<DotTone> {
     return out
 }
 
-private fun DiodeColors.dot(tone: DotTone) = when (tone) {
+internal fun DiodeColors.dot(tone: DotTone) = when (tone) {
     DotTone.Lit -> text
     DotTone.Dim -> dotDim
     DotTone.Signal -> signal

@@ -84,6 +84,27 @@ fun MeasuresPage() = DiodeScaffold {
             Dial(4, 11, "of 11", "Track 4 of 11", Modifier.weight(1f).aspectRatio(1f))
         }
     }
+    Section("Calendar", "How far you walked each day, today on the 17th") {
+        var day by remember { mutableStateOf<Int?>(11) }
+        val walked = listOf(2, 0, 5, 12, 3, 0, 8, 4, 0, 1, 6, 14, 0, 3, 7, 2, 5)
+        DiodeCalendar(
+            List(30) { i ->
+                val km = walked.getOrNull(i)
+                val tone = when {
+                    km == null || km == 0 -> null
+                    km < 4 -> DotTone.Unlit
+                    km < 8 -> DotTone.Dim
+                    else -> DotTone.Lit
+                }
+                CalendarDay("${i + 1}", "Day ${i + 1}, ${km?.let { "$it km" } ?: "to come"}", tone, now = i == 16, enabled = km != null)
+            },
+            lead = 1,
+            week = listOf("M", "T", "W", "T", "F", "S", "S"),
+            selected = day,
+            onSelect = { day = it },
+        )
+        DotLegend(listOf(DotTone.Unlit to "Under 4 km", DotTone.Dim to "Under 8 km", DotTone.Lit to "8 km or more", DotTone.Signal to "Today"))
+    }
     Section("Groups", "A meter only when there is a limit") {
         DiodeCard {
             GroupHeader("Photos", "48 GB", "16 GB left of 64 GB", progress = 0.75f, glyph = "◈") {}
