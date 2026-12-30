@@ -143,12 +143,12 @@ fun TimerPage() {
     }
 }
 
-private const val TRACK = 192L
+private const val TRACK = 408L
 
 @Composable
 fun PlayerPage() {
     var playing by remember { mutableStateOf(false) }
-    var position by remember { mutableLongStateOf(108) }
+    var position by remember { mutableLongStateOf(228) }
     val left = TRACK - position
     Ticking(playing, position, TRACK, { position = it }, { playing = false })
     DiodeScaffold(
@@ -163,7 +163,7 @@ fun PlayerPage() {
             ) { playing = !playing && left > 0 }
         },
     ) {
-        ScreenTitle("Low Tide")
+        ScreenTitle("Schism")
         TileGrid {
             FigureBanner(
                 figure = clock(position),
@@ -174,16 +174,16 @@ fun PlayerPage() {
                 legend = listOf(DotTone.Lit to "Played", DotTone.Signal to "Now", DotTone.Unlit to "Left"),
                 now = playing,
             )
-            Tile(TileSpan.Square, shape = DiodeShapes.round) { Dial(4, 11, "of 11", "Track 4 of 11") }
+            Tile(TileSpan.Square, shape = DiodeShapes.round) { Dial(5, 13, "of 13", "Track 5 of 13") }
             RoundTile(DiodeGlyph.Previous, "Back to the start") { position = 0 }
             RoundTile(DiodeGlyph.Next, "Skip 10 seconds") { position = (position + 10).coerceAtMost(TRACK) }
             PillTile("60%", "volume")
         }
         DiodeCard {
-            GroupHeader("Up next", "7 tracks", "26 minutes") {}
-            ValueRow("Glass Harbor", "4:05") {}
-            ValueRow("Second Lamp", "3:38") {}
-            ValueRow("Slow Ferry", "5:11") {}
+            GroupHeader("Up next", "8 tracks", "Lateralus, by TOOL") {}
+            ValueRow("Parabol", "3:04") {}
+            ValueRow("Parabola", "6:03") {}
+            ValueRow("Ticks & Leeches", "8:10") {}
         }
     }
 }

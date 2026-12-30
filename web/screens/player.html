@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Low Tide</title>
+<title>Schism</title>
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="../lib/fonts.css">
 <link rel="stylesheet" href="../lib/diode.css">
@@ -11,23 +11,23 @@
 </head>
 <body>
 <main>
-  <h1 class="diode-title">Low Tide</h1>
+  <h1 class="diode-title">Schism</h1>
   <div class="diode-tiles">
     <section class="diode-tile diode-tile--banner" id="banner">
-      <div class="left"><diode-dots large id="position"></diode-dots><p class="diode-body">out of 3:12</p></div>
-      <diode-grid id="grid" total="192"></diode-grid>
+      <div class="left"><diode-dots large id="position"></diode-dots><p class="diode-body">out of 6:48</p></div>
+      <diode-grid id="grid" total="408"></diode-grid>
       <ul class="diode-legend"><li><i></i>Played</li><li><i data-tone="signal"></i>Now</li><li><i data-tone="unlit"></i>Left</li></ul>
     </section>
-    <div class="diode-tile diode-tile--dial"><diode-dial value="4" total="11" text="of 11" label="Track 4 of 11"></diode-dial></div>
+    <div class="diode-tile diode-tile--dial"><diode-dial value="5" total="13" text="of 13" label="Track 5 of 13"></diode-dial></div>
     <button type="button" class="diode-tile diode-tile--round" aria-label="Back to the start" id="start"><diode-icon name="previous"></diode-icon></button>
     <button type="button" class="diode-tile diode-tile--round" aria-label="Skip 10 seconds" id="skip"><diode-icon name="next"></diode-icon></button>
     <div class="diode-tile diode-tile--pill"><span class="diode-title">60%</span><span class="diode-support">volume</span></div>
   </div>
   <section class="diode-list">
-    <div class="diode-group"><div><span>Up next</span><span>7 tracks</span></div><p class="diode-support">26 minutes</p></div>
-    <div class="diode-row"><span>Glass Harbor</span><b>4:05</b></div>
-    <div class="diode-row"><span>Second Lamp</span><b>3:38</b></div>
-    <div class="diode-row"><span>Slow Ferry</span><b>5:11</b></div>
+    <div class="diode-group"><div><span>Up next</span><span>8 tracks</span></div><p class="diode-support">Lateralus, by TOOL</p></div>
+    <div class="diode-row"><span>Parabol</span><b>3:04</b></div>
+    <div class="diode-row"><span>Parabola</span><b>6:03</b></div>
+    <div class="diode-row"><span>Ticks &amp; Leeches</span><b>8:10</b></div>
   </section>
 </main>
 
@@ -41,8 +41,8 @@ import "../lib/diode.js";
 import { clock } from "./screen.js";
 
 const $ = (id) => document.getElementById(id);
-const TOTAL = 192;
-let position = 108;
+const TOTAL = 408;
+let position = 228;
 let ticking = 0;
 
 function draw() {
