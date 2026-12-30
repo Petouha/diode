@@ -83,7 +83,17 @@ fun DotGrid(
     modifier: Modifier = Modifier,
     columns: Int = 20,
     rows: Int = 5,
-) {
+) = FlashingGrid(parts, total, modifier.clearAndSetSemantics { contentDescription = description }, columns, rows) { 1f }
+
+private const val FLASH = 500f
+private const val FLASH_STEP = 9
+
+/** How long the wave of light takes to cross [dots] dots, each one flashing twice. */
+internal fun flashMillis(dots: Int): Int = (2 * FLASH).toInt() + FLASH_STEP * dots
+
+/** The grid, and the wave of light that crosses it while [flash] goes from 0 to 1. */
+@Composable
+internal fun FlashingGrid(parts: List<DotPart>, total: Long, modifier: Modifier, columns: Int, rows: Int, flash: () -> Float) {
     val colors = Diode.colors
     val target = remember(parts, total, colors) { allocateDots(parts, total, columns * rows).asReversed().map(colors::dot) }
     var from by remember { mutableStateOf(target) }
@@ -99,13 +109,15 @@ fun DotGrid(
     Canvas(
         modifier
             .fillMaxWidth()
-            .aspectRatio(columns.toFloat() / rows)
-            .clearAndSetSemantics { contentDescription = description },
+            .aspectRatio(columns.toFloat() / rows),
     ) {
         val step = size.width / columns
+        val time = flash() * flashMillis(to.size)
         to.forEachIndexed { i, end ->
             val local = (progress.value * 1.5f - 0.5f * i / to.size).coerceIn(0f, 1f)
-            drawCircle(lerp(from[i], end, local), step * 0.4f, Offset((i % columns + 0.5f) * step, (i / columns + 0.5f) * step))
+            val beat = (time - i * FLASH_STEP) / FLASH
+            val light = if (beat <= 0f || beat >= 2f) 0f else (beat % 1f).let { if (it < 0.4f) it / 0.4f else (1f - it) / 0.6f }
+            drawCircle(lerp(lerp(from[i], end, local), colors.text, light), step * 0.4f, Offset((i % columns + 0.5f) * step, (i / columns + 0.5f) * step))
         }
     }
 }

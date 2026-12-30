@@ -21,7 +21,7 @@ export class DiodeDial extends HTMLElement { value: number; total: number; figur
 export class DiodeColumn extends HTMLElement { share: number; label: string; caption: string; over: boolean }
 export class DiodeFit extends HTMLElement { text: string }
 /** Fires `change`, a `CustomEvent<{ value: string }>`. Days are written “2026-12-22”. */
-export class DiodeCalendar extends HTMLElement { value: string; month: string; marks: string; min: string; max: string; start: string; previous: string; next: string; marked: string }
+export class DiodeCalendar extends HTMLElement { value: string; month: string; marks: string; shades: string; min: string; max: string; start: string; previous: string; next: string; marked: string }
 export class DiodeCurve extends HTMLElement { values: string; min: number; max: number; rows: number; now: boolean; label: string }
 /** Fires `tick`, a `CustomEvent<{ left: number }>`, and `end`. */
 export class DiodeCountdown extends HTMLElement { total: number; left: number; running: boolean; label: string }
@@ -29,6 +29,8 @@ export class DiodeSlider extends HTMLElement { draw(): void }
 export class DiodeStepper extends HTMLElement { draw(): void }
 /** Fires `change`, a `CustomEvent<{ index: number }>`. */
 export class DiodeTabs extends HTMLElement { index: number }
+export class DiodeValue extends HTMLElement { text: string }
+export class DiodeSteps extends HTMLElement { index: number }
 export class DiodeIcon extends HTMLElement { name: string; still: boolean; play(): void }
 declare global {
   interface HTMLElementTagNameMap {
@@ -44,6 +46,8 @@ declare global {
     "diode-slider": DiodeSlider;
     "diode-stepper": DiodeStepper;
     "diode-tabs": DiodeTabs;
+    "diode-value": DiodeValue;
+    "diode-steps": DiodeSteps;
     "diode-icon": DiodeIcon;
   }
 }

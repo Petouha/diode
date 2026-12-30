@@ -28,3 +28,10 @@ fun Modifier.pressFeedback(source: MutableInteractionSource, shape: Shape): Modi
     }
     return if (focused) scaled.border(3.dp, Diode.colors.outline, shape) else scaled
 }
+
+/** The outline alone, for a control that has its own way of answering the finger. */
+@Composable
+internal fun Modifier.focusOutline(source: MutableInteractionSource, shape: Shape = DiodeShapes.round): Modifier {
+    val focused by source.collectIsFocusedAsState()
+    return if (focused) border(3.dp, Diode.colors.outline, shape) else this
+}

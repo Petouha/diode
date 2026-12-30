@@ -46,9 +46,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 
+// Past this many lines, a long text scrolls inside its field.
+private const val LONGEST = 12
+
 /**
  * Text field: a name, a search, a short text.
  * [autoFocus] opens the keyboard as soon as the field appears: for when the user just asked for it.
+ * [lines]: above 1, a longer text. The field starts at that height, and grows with what is typed.
  */
 @Composable
 fun DiodeTextField(
@@ -59,7 +63,10 @@ fun DiodeTextField(
     placeholder: String = "",
     error: String? = null,
     autoFocus: Boolean = false,
+    lines: Int = 1,
 ) {
+    val long = lines > 1
+    val shape = if (long) DiodeShapes.card else DiodeShapes.round
     val focus = remember { FocusRequester() }
     if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
     val colors = Diode.colors
@@ -73,19 +80,21 @@ fun DiodeTextField(
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
             textStyle = Diode.type.body.copy(color = colors.text),
-            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            singleLine = true,
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = if (long) ImeAction.Default else ImeAction.Done),
+            singleLine = !long,
+            minLines = lines,
+            maxLines = if (long) maxOf(lines, LONGEST) else 1,
             interactionSource = source,
             cursorBrush = SolidColor(colors.text),
             decorationBox = { field ->
                 Box(
                     Modifier
                         .heightIn(min = 56.dp)
-                        .clip(DiodeShapes.round)
+                        .clip(shape)
                         .background(plateColor())
-                        .border(2.dp, border, DiodeShapes.round)
+                        .border(2.dp, border, shape)
                         .padding(horizontal = 20.dp, vertical = 14.dp),
-                    contentAlignment = Alignment.CenterStart,
+                    contentAlignment = if (long) Alignment.TopStart else Alignment.CenterStart,
                 ) {
                     if (value.isEmpty()) DiodeText(placeholder, color = colors.textMuted)
                     field()

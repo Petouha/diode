@@ -43,7 +43,7 @@ open_page battery false
 shoot "$out/warmup.png" && rm "$out/warmup.png"
 for light in false true; do
   theme=$([ "$light" = true ] && echo light || echo dark)
-  for page in battery timer player expense tiles controls inputs measures budget; do
+  for page in battery timer player expense tiles controls inputs pickers time panels measures budget; do
     open_page "$page" "$light"
     shoot "$out/$theme-$page.png"
   done

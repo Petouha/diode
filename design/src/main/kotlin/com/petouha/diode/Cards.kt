@@ -43,7 +43,7 @@ fun DiodeCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
 }
 
 @Composable
-private fun PressableRow(onClick: (() -> Unit)?, minHeight: Dp, content: @Composable RowScope.() -> Unit) {
+internal fun PressableRow(onClick: (() -> Unit)?, minHeight: Dp, content: @Composable RowScope.() -> Unit) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val focused by source.collectIsFocusedAsState()

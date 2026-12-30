@@ -3,4 +3,9 @@
 <resources>
     <string name="diode_close">Close</string>
     <string name="diode_step_back">Previous step</string>
+    <string name="diode_less">One less</string>
+    <string name="diode_more">One more</string>
+    <string name="diode_previous_month">Previous month</string>
+    <string name="diode_next_month">Next month</string>
+    <string name="diode_marked">marked</string>
 </resources>

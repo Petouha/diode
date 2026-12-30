@@ -42,6 +42,9 @@ class MainActivity : ComponentActivity() {
                         Page.Tiles -> TilesPage()
                         Page.Controls -> ControlsPage()
                         Page.Inputs -> InputsPage()
+                        Page.Pickers -> PickersPage()
+                        Page.Time -> TimePage()
+                        Page.Panels -> PanelsPage()
                         Page.Measures -> MeasuresPage()
                     }
                 }
@@ -69,5 +72,8 @@ enum class Page(val title: String) {
     Tiles("Tiles"),
     Controls("Controls"),
     Inputs("Inputs"),
+    Pickers("Pickers"),
+    Time("Dates and time"),
+    Panels("Tabs, steps, toast"),
     Measures("Measures"),
 }

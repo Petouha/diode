@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * Some outlines taken from nothing-os5-concepts, (c) 2026 Yehia Seyam, MIT license
  * (docs/licenses/nothing-os5-concepts-MIT.txt).
  */
-enum class DiodeGlyph { Plus, Close, Check, Backspace, ChevronLeft, ChevronRight, Edit, Repeat, Home, ArrowUp, ArrowRight, Minus, Undo, Restart, Box, Settings, Play, Pause, Previous, Next, Chart }
+enum class DiodeGlyph { Plus, Close, Check, Backspace, ChevronLeft, ChevronRight, Edit, Repeat, Home, ArrowUp, ArrowRight, Minus, Undo, Restart, Box, Settings, Play, Pause, Previous, Next, Chart, ChevronDown, ChevronUp, Menu }
 
 /** Decorative on its own: the button that holds it says what it does. */
 @Composable
@@ -53,6 +53,11 @@ fun DiodeIcon(glyph: DiodeGlyph, modifier: Modifier = Modifier, size: Dp = 22.dp
             }
             DiodeGlyph.ChevronLeft -> poly(14.5f, 5.5f, 8f, 12f, 14.5f, 18.5f)
             DiodeGlyph.ChevronRight -> poly(9.5f, 5.5f, 16f, 12f, 9.5f, 18.5f)
+            DiodeGlyph.ChevronDown -> poly(5.5f, 9.5f, 12f, 16f, 18.5f, 9.5f)
+            DiodeGlyph.ChevronUp -> poly(5.5f, 14.5f, 12f, 8f, 18.5f, 14.5f)
+            DiodeGlyph.Menu -> {
+                line(4f, 7f, 20f, 7f); line(4f, 12f, 20f, 12f); line(4f, 17f, 20f, 17f)
+            }
             DiodeGlyph.Home -> poly(4f, 11.5f, 12f, 5f, 20f, 11.5f, 20f, 19f, 4f, 19f, close = true)
             DiodeGlyph.ArrowUp -> {
                 line(12f, 19f, 12f, 5f)

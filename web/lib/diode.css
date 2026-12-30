@@ -84,6 +84,17 @@ diode-calendar [data-mark] { background: var(--diode-outline); color: light-dark
 diode-calendar [data-now] { background: var(--diode-signal); color: var(--diode-on-signal); }
 diode-calendar [data-day][aria-pressed="true"] { background: var(--diode-filled); color: var(--diode-on-filled); }
 diode-calendar [data-now][aria-pressed="true"]::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--diode-signal); }
+/* How much each day weighs: the choice is a ring, so that the look of the round stays readable. */
+diode-calendar[data-shaded] [data-day] { background: transparent; color: var(--diode-text); }
+diode-calendar[data-shaded] [data-day]::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; }
+diode-calendar[data-shaded] [data-day] { isolation: isolate; }
+diode-calendar[data-shaded] [data-shade="unlit"]::before { background: var(--diode-control); }
+diode-calendar[data-shaded] [data-shade="dim"]::before { background: var(--diode-dot-dim); }
+diode-calendar[data-shaded] [data-shade="lit"]::before { background: var(--diode-text); }
+diode-calendar[data-shaded] [data-shade="lit"] { color: var(--diode-on-filled); }
+diode-calendar[data-shaded] [data-day][aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--diode-text); }
+diode-calendar[data-shaded] [data-now]::after { content: ""; position: absolute; left: calc(50% - 3px); bottom: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--diode-signal); }
+diode-calendar[data-shaded] [data-day]:disabled { color: var(--diode-text-muted); }
 diode-calendar [data-day]:disabled { background: transparent; color: var(--diode-text-muted); cursor: default; }
 diode-calendar [data-out] { visibility: hidden; }
 diode-calendar [data-day]:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: 2px; }
@@ -118,7 +129,7 @@ diode-column[over] > svg [data-on] { fill: color-mix(in srgb, var(--diode-signal
 .diode-button--wide { display: flex; width: 100%; }
 .diode-icon-button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0; }
 .diode-icon-button--quiet { background: transparent; color: var(--diode-text-muted); }
-:is(.diode-button, .diode-icon-button, .diode-tile):active:not(:disabled) { scale: .96; }
+:is(.diode-button, .diode-icon-button, .diode-glyph-button, .diode-tile):active:not(:disabled) { scale: .96; }
 div.diode-tile:active { scale: none; }
 .diode-button:disabled { opacity: .4; cursor: default; }
 /* Smaller to the eye, not to the finger: the area that answers stays 48 px high. */
@@ -136,6 +147,10 @@ div.diode-tile:active { scale: none; }
   33% { background: currentColor; box-shadow: -14px 0 transparent, 14px 0 transparent; }
   66% { background: transparent; box-shadow: -14px 0 transparent, 14px 0 currentColor; }
 }
+/* A choice with its own dot glyph, two to a row in a sheet. */
+.diode-glyphs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.diode-glyph-button { appearance: none; border: 0; margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; width: 100%; min-height: 108px; padding: 16px; border-radius: var(--diode-radius-card); background: var(--diode-control); color: var(--diode-text); font: var(--diode-body); text-align: start; cursor: pointer; transition: scale .16s var(--ease); }
+.diode-glyph-button > diode-dots { height: 28px; }
 @media (hover: hover) { :is(.diode-button--quiet, .diode-button--danger, .diode-icon-button--quiet):hover { background: var(--diode-control); } }
 
 /* --- choosing: real <input> elements, so the keyboard, forms and bindings just work --- */
@@ -225,12 +240,19 @@ diode-tabs [role="tab"][aria-selected="true"] { color: var(--diode-text); }
 diode-tabs [role="tab"][aria-selected="true"]::after { scale: 1; }
 diode-tabs [role="tab"]:focus-visible { outline: 3px solid var(--diode-outline); outline-offset: -3px; }
 
+diode-value { display: inline-block; font-variant-numeric: tabular-nums; }
+diode-steps { display: block; }
+diode-steps > [hidden] { display: none; }
+diode-steps > :focus { outline: 0; }
+
 /* --- segmented lists --- */
 .diode-list { display: grid; gap: var(--diode-row-gap); margin: 0; padding: 0; border-radius: var(--diode-radius-card); overflow: hidden; list-style: none; }
 .diode-row { appearance: none; border: 0; margin: 0; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 20px; border-radius: var(--diode-radius-inner); background: var(--diode-card); color: var(--diode-text); font: var(--diode-body); text-align: start; text-decoration: none; }
 .diode-row > :first-child:not(input, diode-icon, diode-dots), .diode-row > :is(input, diode-icon, diode-dots) + * { flex: 1; }
 .diode-row b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .diode-row--todo > :last-child { color: var(--diode-text-muted); }
+.diode-row--add { color: var(--diode-text-muted); }
+.diode-row--add > diode-icon { width: 18px; height: 18px; }
 .diode-row:has(.diode-check:not(:checked)) { color: var(--diode-text-muted); }
 .diode-row:has(.diode-check:not(:checked)) .diode-check + * { text-decoration: line-through; }
 :is(button, a, label).diode-row { cursor: pointer; }
@@ -268,6 +290,9 @@ diode-tabs [role="tab"]:focus-visible { outline: 3px solid var(--diode-outline);
 .diode-bar .diode-icon-button { width: 52px; height: 52px; background: transparent; }
 .diode-bar .diode-icon-button[aria-current] { background: var(--diode-control); }
 .diode-bar > .diode-icon-button { width: 66px; height: 66px; background: var(--diode-signal); color: var(--diode-on-signal); }
+/* For a screen that expects a single action, spelled out. */
+.diode-bottom-bar { position: fixed; inset: auto 12px max(12px, env(safe-area-inset-bottom)); z-index: 10; display: flex; max-width: 480px; margin-inline: auto; padding: 8px; border-radius: 999px; }
+.diode-bottom-bar > .diode-button { flex: 1; }
 .diode-undo { position: fixed; inset: auto 12px calc(94px + env(safe-area-inset-bottom)); z-index: 10; display: flex; align-items: center; justify-content: space-between; max-width: 480px; margin-inline: auto; min-height: 56px; padding: 0 8px 0 20px; border-radius: 28px; font: var(--diode-support); transition: opacity .22s, translate .22s var(--ease), display .22s allow-discrete; }
 @starting-style { .diode-undo { opacity: 0; translate: 0 24px; } }
 /* Without a button, it only says why nothing happened. */

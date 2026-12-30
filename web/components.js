@@ -40,11 +40,15 @@ DiodeButton("New alarm", onNew)` },
           { title: "With an icon", row: true,
             html: `<button type="button" class="diode-button"><diode-icon name="plus"></diode-icon>New alarm</button>`,
             android: `DiodeButton("New alarm", onNew, glyph = DiodeGlyph.Plus)` },
-          { title: "Sizes", text: "Small for a secondary place, like the end of a row. It still answers 48 px high. Large when the button is alone on the screen.", row: true, web: true,
+          { title: "Sizes", text: "Small for a secondary place, like the end of a row. It still answers 48 px high. Large when the button is alone on the screen.", row: true,
             html: `<button type="button" class="diode-button diode-button--small">Small</button>
 <button type="button" class="diode-button">Default</button>
-<button type="button" class="diode-button diode-button--large">Large</button>` },
-          { title: "Loading", text: "Three dots replace the label, and the button keeps its width. Disabled, so that it cannot be pressed twice.", row: true, web: true,
+<button type="button" class="diode-button diode-button--large">Large</button>`,
+            android: `DiodeButton("Small", onClick, size = ButtonSize.Small)
+DiodeButton("Default", onClick)
+DiodeButton("Large", onClick, size = ButtonSize.Large)` },
+          { title: "Loading", text: "Three dots replace the label, and the button keeps its width. Disabled, so that it cannot be pressed twice.", row: true,
+            android: `DiodeButton("Save the alarm", onSave, emphasis = Emphasis.Primary, busy = saving)`,
             html: `<button type="button" class="diode-button diode-button--primary" id="save">Save the alarm</button>
 <button type="button" class="diode-button" aria-busy="true" disabled>Save the alarm</button>`,
             run() {
@@ -82,6 +86,8 @@ DiodeButton("New alarm", onNew)` },
   emphasis: Emphasis = Emphasis.Secondary,
   enabled: Boolean = true,
   glyph: DiodeGlyph? = null,
+  size: ButtonSize = ButtonSize.Default,
+  busy: Boolean = false,
 )
 
 DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier)`,
@@ -97,7 +103,8 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
           { title: "Quiet", text: "No background until the pointer is on it.", row: true,
             html: `<button type="button" class="diode-icon-button diode-icon-button--quiet" aria-label="Close"><diode-icon name="close"></diode-icon></button>`,
             android: `DiodeIconButton(DiodeGlyph.Close, "Close", onClose, quiet = true)` },
-          { title: "Small", row: true, web: true, html: `<button type="button" class="diode-icon-button diode-icon-button--small" aria-label="Edit"><diode-icon name="edit"></diode-icon></button>` },
+          { title: "Small", row: true, html: `<button type="button" class="diode-icon-button diode-icon-button--small" aria-label="Edit"><diode-icon name="edit"></diode-icon></button>`,
+            android: `DiodeIconButton(DiodeGlyph.Edit, "Edit", onEdit, small = true)` },
         ],
         api: [[".diode-icon-button", "class", "", "48 px across. Holds one <diode-icon>."], ["--quiet", "modifier", "", "Transparent, with a muted icon."], ["--small", "modifier", "", "40 px across. It still answers on 48 px."], ["aria-label", "attribute", "required", "What the button does."]],
         android: `DiodeIconButton(
@@ -106,8 +113,26 @@ DiodeDangerButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
   quiet: Boolean = false,
+  small: Boolean = false,
+  enabled: Boolean = true,
 )`,
         rules: ["Always give it a name: the icon says nothing to a screen reader."],
+      },
+      {
+        id: "glyph-button", name: "Glyph button", keywords: "choice tile dots menu", isNew: true,
+        text: "A choice with its own drawing in dots. They go two to a row, in a sheet.",
+        thumb: `<div class="diode-glyphs" style="width:100%"><button class="diode-glyph-button"><diode-dots text="☼"></diode-dots>Outside</button><button class="diode-glyph-button"><diode-dots text="⌂"></diode-dots>Home</button></div>`,
+        examples: [{ html: `<div class="diode-glyphs">
+  <button type="button" class="diode-glyph-button"><diode-dots text="☼" aria-hidden="true"></diode-dots>Outside</button>
+  <button type="button" class="diode-glyph-button"><diode-dots text="⌂" aria-hidden="true"></diode-dots>At home</button>
+</div>`,
+          android: `Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+  GlyphButton("☼", "Outside", onOutside, Modifier.weight(1f))
+  GlyphButton("⌂", "At home", onHome, Modifier.weight(1f))
+}` }],
+        api: [[".diode-glyphs", "class", "", "Two columns, for the group."], [".diode-glyph-button", "class", "", "On a <button>. Holds one <diode-dots>, then its text."]],
+        android: `GlyphButton(glyph: String, text: String, onClick: () -> Unit, modifier: Modifier = Modifier)`,
+        rules: ["Its text says what it does: hide the drawing from screen readers."],
       },
     ],
   },
@@ -261,18 +286,20 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
         rules: ["“Give the alarm a name.”, not “Invalid field”."],
       },
       {
-        id: "textarea", name: "Text area", keywords: "multiline input form", webOnly: true,
+        id: "textarea", name: "Text area", keywords: "multiline input form",
         text: "For a longer text. It grows with what is typed.",
         thumb: `<textarea class="diode-input">Bring the blue notebook.</textarea>`,
         examples: [{ html: `<div class="diode-field">
   <label for="notes">Notes</label>
   <textarea id="notes" class="diode-input" placeholder="What to remember"></textarea>
-</div>` }],
+</div>`,
+          android: `DiodeTextField("Notes", notes, onNotes, placeholder = "What to remember", lines = 3)` }],
         api: [[".diode-input", "class", "", "The same as a text field, on a <textarea>."], ["rows", "attribute", "2", "Its height before anything is typed, from 120 px up."]],
+        android: `DiodeTextField(label, value, onValueChange, lines = 3)`,
         rules: ["A browser that cannot grow it shows a scroll bar instead."],
       },
       {
-        id: "select", name: "Select", keywords: "dropdown menu combobox picker list", webOnly: true,
+        id: "select", name: "Select", keywords: "dropdown menu combobox picker list",
         text: "Picks one in a longer list. A real select, so phones and the keyboard handle it as usual.",
         thumb: `<div class="diode-select" style="width:100%"><select><option>Paris</option></select><diode-icon name="chevron-down"></diode-icon></div>`,
         examples: [{ html: `<div class="diode-field">
@@ -287,12 +314,21 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
     </select>
     <diode-icon name="chevron-down"></diode-icon>
   </div>
-</div>` }],
+</div>`,
+          android: `DiodeSelect("City", listOf("Lisbon", "Paris", "Seoul", "Tunis", "Vancouver"), selected, onSelect)` }],
         api: [[".diode-select", "class", "", "Wraps a <select> and its icon."]],
+        android: `DiodeSelect(
+  label: String,
+  options: List<String>,
+  selected: Int?,
+  onSelect: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  placeholder: String = "",
+)`,
         rules: ["Up to four short choices, a segmented control or chips show them all at once."],
       },
       {
-        id: "slider", name: "Slider", keywords: "range volume", webOnly: true,
+        id: "slider", name: "Slider", keywords: "range volume",
         text: "Sets a value by feel, on a row of dots that light up to the thumb.",
         thumb: `<diode-slider style="width:100%"><input type="range" value="60"></diode-slider>`,
         examples: [
@@ -305,15 +341,28 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
               document.querySelector("#volume").addEventListener("input", (event) => {
                 document.querySelector("#volume-text").textContent = `${event.target.value}%`;
               });
-            } },
-          { title: "With steps", text: "min, max and step are those of the input.", html: `<diode-slider><input type="range" min="1" max="5" step="1" value="3" aria-label="Brightness"></diode-slider>` },
-          { title: "Disabled", html: `<diode-slider><input type="range" value="30" aria-label="Volume" disabled></diode-slider>` },
+            },
+            android: `DiodeSlider("Volume", volume, onVolume)
+DiodeText("${"$"}{volume.toInt()}%", Diode.type.support)` },
+          { title: "With steps", text: "min, max and step are those of the input.", html: `<diode-slider><input type="range" min="1" max="5" step="1" value="3" aria-label="Brightness"></diode-slider>`,
+            android: `DiodeSlider("Brightness", brightness, onBrightness, range = 1f..5f, step = 1f)` },
+          { title: "Disabled", html: `<diode-slider><input type="range" value="30" aria-label="Volume" disabled></diode-slider>`,
+            android: `DiodeSlider("Volume", 30f, onVolume, enabled = false)` },
         ],
         api: [["<input type=\"range\">", "child", "", "Goes inside. It carries the value, the limits and the events."], ["draw()", "method", "", "Call it after setting the value from a script."]],
+        android: `DiodeSlider(
+  label: String,
+  value: Float,
+  onValueChange: (Float) -> Unit,
+  modifier: Modifier = Modifier,
+  range: ClosedFloatingPointRange<Float> = 0f..100f,
+  step: Float = 1f,
+  enabled: Boolean = true,
+)`,
         rules: ["Always write the value beside it.", "For an exact number, use a stepper."],
       },
       {
-        id: "stepper", name: "Stepper", keywords: "number quantity counter spinner", webOnly: true,
+        id: "stepper", name: "Stepper", keywords: "number quantity counter spinner",
         text: "A small number, one step at a time. It can also be typed.",
         thumb: `<diode-stepper><button class="diode-icon-button"><diode-icon name="minus"></diode-icon></button><input type="number" value="2"><button class="diode-icon-button"><diode-icon name="plus"></diode-icon></button></diode-stepper>`,
         examples: [
@@ -321,7 +370,8 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
   <button type="button" class="diode-icon-button" aria-label="One less"><diode-icon name="minus"></diode-icon></button>
   <input type="number" min="1" max="8" value="2" aria-label="Guests">
   <button type="button" class="diode-icon-button" aria-label="One more"><diode-icon name="plus"></diode-icon></button>
-</diode-stepper>` },
+</diode-stepper>`,
+            android: `DiodeStepper("Guests", guests, onGuests, range = 1..8)` },
           { title: "In a row", html: `<div class="diode-list">
   <div class="diode-row">
     <span>Rounds</span>
@@ -331,12 +381,25 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
       <button type="button" class="diode-icon-button" aria-label="One more"><diode-icon name="plus"></diode-icon></button>
     </diode-stepper>
   </div>
-</div>` },
+</div>`,
+            android: `DiodeCard {
+  DiodeStepperRow("Rounds", rounds, onRounds, range = 1..12)
+}` },
         ],
         api: [["<input type=\"number\">", "child", "", "Between the two buttons. Its min, max and step apply."], ["input, change", "event", "", "Fired by the input, whether it was typed or stepped."], ["draw()", "method", "", "Call it after setting the value from a script."]],
+        android: `DiodeStepper(
+  label: String,
+  value: Int,
+  onValueChange: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  range: IntRange = 0..Int.MAX_VALUE,
+  step: Int = 1,
+)
+
+DiodeStepperRow(label: String, value: Int, onValueChange: (Int) -> Unit, range: IntRange = 0..Int.MAX_VALUE, step: Int = 1)`,
       },
       {
-        id: "calendar", name: "Dot calendar", keywords: "date picker datepicker month day", isNew: true, webOnly: true,
+        id: "calendar", name: "Dot calendar", keywords: "date picker datepicker month day", isNew: true,
         text: "A month, one dot per day. The chosen day is lit, today is red.",
         thumb: `<diode-calendar value="2026-12-22" marks="2026-12-03 2026-12-10 2026-12-17" style="width:270px"></diode-calendar>`,
         examples: [
@@ -350,15 +413,51 @@ DiodeCheckRow("Socks", socks, onSocks, trailing = "4 pairs")` }],
               document.querySelector("#day").addEventListener("change", (event) => {
                 document.querySelector("#day-text").textContent = event.detail.value;
               });
-            } },
+            },
+            android: `DiodeMonth(day, onPick = { day = it }, marks = rehearsals)
+DotLegend(listOf(DotTone.Dim to "Rehearsal", DotTone.Signal to "Today"))` },
+          { title: "How much each day weighs", text: "Three steps, from a little to a lot. The chosen day has a ring. On Android, the days can start and end on any date.", width: 330,
+            html: `<diode-calendar month="2026-11" value="2026-11-12" shades="2026-11-01:unlit 2026-11-03:dim 2026-11-04:lit 2026-11-05:unlit 2026-11-07:lit 2026-11-08:dim 2026-11-10:unlit 2026-11-11:dim 2026-11-12:lit 2026-11-14:unlit 2026-11-15:dim 2026-11-17:dim 2026-11-21:lit 2026-11-24:unlit 2026-11-28:dim"></diode-calendar>
+<ul class="diode-legend">
+  <li><i data-tone="unlit"></i>Under 4 km</li>
+  <li><i data-tone="dim"></i>Under 8 km</li>
+  <li><i></i>8 km or more</li>
+</ul>`,
+            android: `DiodeCalendar(
+  days = walks.map { CalendarDay("${"$"}{it.day}", it.spoken, tone = it.tone, now = it.isToday) },
+  lead = 6,
+  week = listOf("M", "T", "W", "T", "F", "S", "S"),
+  selected = selected,
+  onSelect = onSelect,
+)` },
           { title: "With limits", text: "Days outside them cannot be chosen, and the arrows stop there.", width: 330,
-            html: `<diode-calendar value="2026-12-22" min="2026-12-14" max="2027-01-15"></diode-calendar>` },
-          { title: "In another language", text: "The names of days and months follow the lang of the page, or of any parent.", width: 330,
+            html: `<diode-calendar value="2026-12-22" min="2026-12-14" max="2027-01-15"></diode-calendar>`,
+            android: `DiodeMonth(day, onPick, min = LocalDate.of(2026, 12, 14), max = LocalDate.of(2027, 1, 15))` },
+          { title: "In another language", text: "The names of days and months follow the lang of the page, or of any parent. On Android, they follow the language of the app.", width: 330, web: true,
             html: `<div lang="fr">
   <diode-calendar month="2027-02" previous="Mois précédent" next="Mois suivant"></diode-calendar>
 </div>` },
         ],
-        api: [["value", "attribute", "\"\"", "The chosen day, as 2026-12-22."], ["month", "attribute", "that of the value, or today", "The month it shows, as 2026-12."], ["marks", "attribute", "\"\"", "Days that hold something, separated by spaces."], ["min, max", "attribute", "\"\"", "The first and last days that can be chosen."], ["start", "attribute", "1", "The first day of the week: 1 for Monday, 0 for Sunday."], ["previous, next", "attribute", "in English", "The spoken names of the two arrows."], ["marked", "attribute", "\"marked\"", "What a screen reader adds to a marked day."], ["change", "event", "", "Its detail holds { value }."]],
+        api: [["value", "attribute", "\"\"", "The chosen day, as 2026-12-22."], ["month", "attribute", "that of the value, or today", "The month it shows, as 2026-12."], ["marks", "attribute", "\"\"", "Days that hold something, separated by spaces."], ["shades", "attribute", "\"\"", "How much days weigh, as 2026-12-22:dim, separated by spaces: unlit, dim or lit."], ["min, max", "attribute", "\"\"", "The first and last days that can be chosen."], ["start", "attribute", "1", "The first day of the week: 1 for Monday, 0 for Sunday."], ["previous, next", "attribute", "in English", "The spoken names of the two arrows."], ["marked", "attribute", "\"marked\"", "What a screen reader adds to a marked day."], ["change", "event", "", "Its detail holds { value }."]],
+        android: `DiodeMonth(
+  value: LocalDate?,
+  onPick: (LocalDate) -> Unit,
+  modifier: Modifier = Modifier,
+  marks: Set<LocalDate> = emptySet(),
+  min: LocalDate? = null,
+  max: LocalDate? = null,
+  today: LocalDate = LocalDate.now(),
+)
+
+DiodeCalendar(
+  days: List<CalendarDay>,
+  lead: Int,
+  week: List<String>,
+  selected: Int?,
+  onSelect: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+)
+CalendarDay(label: String, description: String, tone: DotTone? = null, now: Boolean = false, enabled: Boolean = true)`,
         rules: ["Say what the marks stand for, near the calendar.", "The arrow keys move by a day or a week, Page Up and Page Down by a month."],
       },
       {
@@ -384,6 +483,7 @@ AmountKeypad(
         setup: `import "@petouha/diode/money.css"; // after diode.css
 import "@petouha/diode/money";`,
         api: [["value", "attribute", "\"\"", "What is typed."], ["erase", "attribute", "\"Erase\"", "The spoken name of the erase key."], ["decimal", "attribute", "\"Decimal separator\"", "The spoken name of the decimal key."], ["input", "event", "", "On every key. Its detail holds { value, cents }."]],
+        android: `AmountKeypad(onKey: (AmountKey) -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier)`,
         rules: ["Amounts are whole cents: a floating point number loses some.", "A long press on the erase key clears everything."],
       },
     ],
@@ -502,14 +602,15 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
         rules: ["From the oldest to the latest.", "Going over is also said in words."],
       },
       {
-        id: "curve", name: "Dot curve", keywords: "chart graph line sparkline", isNew: true, webOnly: true,
+        id: "curve", name: "Dot curve", keywords: "chart graph line sparkline", isNew: true,
         text: "How something went: one column of dots per value, from the oldest to the latest.",
         thumb: `<diode-curve now values="2 3 3 5 6 5 7 8 7 5 4 5 6 8 9 8" style="width:210px"></diode-curve>`,
         examples: [
           { html: `<p class="diode-title">18°</p>
 <diode-curve now values="9 8 8 7 7 8 10 12 14 16 17 19 20 21 21 20 19 18" label="From 9° at midnight to 21° at 2 pm, 18° now"></diode-curve>
-<p class="diode-support">Since midnight, one column per hour</p>` },
-          { title: "When the values change", text: "The new curve arrives from left to right.", html: `<diode-curve id="pulse" max="10" values="2 4 3 6 8 7 5 6 9 7 4 3 5 6 8 6"></diode-curve>
+<p class="diode-support">Since midnight, one column per hour</p>`,
+            android: `DotCurve(temperatures, "From 9° at midnight to 21° at 2 pm, 18° now", now = true)` },
+          { title: "When the values change", text: "The new curve arrives from left to right.", web: true, html: `<diode-curve id="pulse" max="10" values="2 4 3 6 8 7 5 6 9 7 4 3 5 6 8 6"></diode-curve>
 <button type="button" class="diode-button" id="other">Another day</button>`,
             run() {
               const days = ["6 7 5 4 2 3 5 8 9 9 7 6 4 5 3 2", "2 4 3 6 8 7 5 6 9 7 4 3 5 6 8 6"];
@@ -520,10 +621,19 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
             } },
         ],
         api: [["values", "attribute", "\"\"", "Numbers separated by spaces, up to about 30."], ["now", "attribute", "", "Turns the last one red."], ["min", "attribute", "0", "The value at the bottom."], ["max", "attribute", "the highest", "The value at the top."], ["rows", "attribute", "9", "How many dots high."], ["label", "attribute", "the values", "What a screen reader says."]],
+        android: `DotCurve(
+  values: List<Float>,
+  description: String,
+  modifier: Modifier = Modifier,
+  min: Float = 0f,
+  max: Float? = null,
+  rows: Int = 9,
+  now: Boolean = false,
+)`,
         rules: ["It shows a shape, not exact values: write the one that matters beside it.", "To pick a period, use dot columns."],
       },
       {
-        id: "countdown", name: "Countdown", keywords: "timer clock time", isNew: true, webOnly: true,
+        id: "countdown", name: "Countdown", keywords: "timer clock time", isNew: true,
         text: "The time left, in large dots and on a grid. At zero, a wave of light crosses it.",
         thumb: `<diode-dots text="24:59" style="height:44px"></diode-dots>`,
         examples: [
@@ -536,8 +646,10 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
                 focus.running = !focus.running;
                 button.textContent = focus.running ? "Pause" : "Start";
               });
-            } },
-          { title: "At zero", text: "Five seconds, to see the end.",
+            },
+            android: `DiodeCountdown(total = 1500, left = left, running = running, onTick = { left = it }, onEnd = { running = false })
+DiodeButton(if (running) "Pause" else "Start", { running = !running }, emphasis = Emphasis.Primary)` },
+          { title: "At zero", text: "Five seconds, to see the end.", web: true,
             html: `<diode-countdown id="short" total="5"></diode-countdown>
 <button type="button" class="diode-button" id="short-run">Start</button>`,
             run() {
@@ -549,7 +661,16 @@ DotColumn(label: String, share: Float, description: String, caption: String = ""
             } },
         ],
         api: [["total", "attribute", "0", "The whole duration, in seconds."], ["left", "attribute", "the total", "What is left. Can be set at any time."], ["running", "attribute", "", "Present, it counts. Remove it to pause."], ["label", "attribute", "\"\"", "Spoken before the time left."], ["tick", "event", "", "Every second. Its detail holds { left }."], ["end", "event", "", "At zero."]],
-        rules: ["It follows the clock: a tab left in the background stays right.", "Say in words what happens at zero."],
+        android: `DiodeCountdown(
+  total: Int,
+  left: Int,
+  running: Boolean,
+  onTick: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  label: String = "",
+  onEnd: () -> Unit = {},
+)`,
+        rules: ["It follows the clock: a tab or an app left in the background stays right.", "Say in words what happens at zero."],
       },
       {
         id: "dial", name: "Dial", keywords: "gauge clock circle radial",
@@ -590,6 +711,29 @@ DiodeText("16 GB left of 64 GB", Diode.type.support)` },
         rules: ["Only when there is a limit.", "It is silent: the text beside it gives the figure."],
       },
       {
+        id: "value", name: "Changing value", keywords: "number date animate counter", isNew: true,
+        text: "A figure or a date that may change while you look at it. The new one takes the old one's place.",
+        thumb: `<diode-value class="diode-title" text="7:45"></diode-value>`,
+        examples: [{ row: true, html: `<diode-value class="diode-title" id="wake" text="7:45"></diode-value>
+<button type="button" class="diode-button" id="later">Later</button>`,
+          run() {
+            const wake = document.querySelector("#wake");
+            document.querySelector("#later").addEventListener("click", () => { wake.text = wake.text === "7:45" ? "8:15" : "7:45"; });
+          },
+          android: `DiodeValue(wakeUp, Diode.type.title)` }],
+        api: [["text", "attribute", "\"\"", "What it says. Set it again to change it."]],
+        android: `DiodeValue(
+  text: String,
+  style: TextStyle = Diode.type.body,
+  modifier: Modifier = Modifier,
+  color: Color = Diode.colors.text,
+  maxLines: Int = Int.MAX_VALUE,
+  alignment: Alignment = Alignment.CenterStart,
+  shrinks: Boolean = false,
+)`,
+        rules: ["For the figure of the screen, use dot text: only the dots that change are animated."],
+      },
+      {
         id: "fit", name: "Fitted figure", keywords: "shrink autosize text",
         text: "A figure on one line that gets smaller when it is too long, instead of being cut.",
         thumb: `<diode-fit class="diode-title" text="1,209,840 km" style="width:100%"></diode-fit>`,
@@ -598,6 +742,7 @@ DiodeText("16 GB left of 64 GB", Diode.type.support)` },
 <diode-fit class="diode-title" text="1,209,840.79 km"></diode-fit>`,
           android: `DiodeText("1,209,840.79 km", Diode.type.title, maxLines = 1, shrinks = true)` }],
         api: [["text", "attribute", "\"\"", "The figure."], ["class", "attribute", "", "Its size when it fits: diode-title or diode-display."]],
+        android: `DiodeText(text: String, style: TextStyle, maxLines = 1, shrinks = true)`,
         rules: ["It never gets smaller than the support text."],
       },
     ],
@@ -674,7 +819,7 @@ RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = RoundTone.Rest, on
         rules: ["If a tile shows two ideas, it is two tiles.", "A round tile holds an icon, never text."],
       },
       {
-        id: "tabs", name: "Tabs", keywords: "navigation panel", webOnly: true,
+        id: "tabs", name: "Tabs", keywords: "navigation panel",
         text: "Several views in the same place. A dot marks the current one.",
         thumb: `<diode-tabs><div role="tablist"><button role="tab" aria-selected="true">Today</button><button role="tab">Week</button></div></diode-tabs>`,
         examples: [{ html: `<diode-tabs>
@@ -691,8 +836,25 @@ RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = RoundTone.Rest, on
     <div class="diode-row"><span>Swimming</span><b>Thu 18:00</b></div>
   </div>
   <p class="diode-support">Every alarm is on.</p>
-</diode-tabs>` }],
+</diode-tabs>`,
+          android: `DiodeTabs(listOf("Today", "Week", "Off"), tab, onTab) { shown ->
+  when (shown) {
+    0 -> DiodeCard {
+      ValueRow("Morning run", "6:30", onClick = onRun)
+      ValueRow("Work", "7:45", onClick = onWork)
+    }
+    1 -> DiodeCard { ValueRow("Swimming", "Thu 18:00", onClick = onSwim) }
+    else -> DiodeText("Every alarm is on.", Diode.type.support)
+  }
+}` }],
         api: [["role=\"tablist\"", "child", "", "Comes first, and holds the buttons with role=\"tab\"."], ["the next children", "child", "", "One per tab, in the same order."], ["index", "property", "0", "The current tab. Can be set."], ["change", "event", "", "Its detail holds { index }."]],
+        android: `DiodeTabs(
+  tabs: List<String>,
+  selected: Int,
+  onSelect: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+  content: ColumnScope.(Int) -> Unit,
+)`,
         rules: ["Tabs change what is shown. To choose a value, use a segmented control."],
       },
       {
@@ -731,8 +893,17 @@ RoundTile(glyph: DiodeGlyph, label: String, tone: RoundTone = RoundTone.Rest, on
   <div class="diode-row"><span>Serial number</span><b>D-204</b></div>
 </div>`,
             android: `ValueRow("Serial number", "D-204", onClick = null)` },
+          { title: "Adding a row", text: "The last row of the group, in muted text.",
+            html: `<div class="diode-list">
+  <div class="diode-row"><span>Morning run</span><b>6:30</b></div>
+  <button type="button" class="diode-row diode-row--add"><diode-icon name="plus"></diode-icon><span>Add an alarm</span></button>
+</div>`,
+            android: `DiodeCard {
+  ValueRow("Morning run", "6:30", onClick = onRun)
+  AddRow("Add an alarm", onAdd)
+}` },
         ],
-        api: [[".diode-list", "class", "", "The group: gaps and corners."], [".diode-row", "class", "", "On a <button>, <a>, <label> or <div>. A <b> holds the value."], ["--todo", "modifier", "", "The value steps back."], [".diode-group", "class", "", "The header of the group."]],
+        api: [[".diode-list", "class", "", "The group: gaps and corners."], [".diode-row", "class", "", "On a <button>, <a>, <label> or <div>. A <b> holds the value."], ["--todo", "modifier", "", "The value steps back."], ["--add", "modifier", "", "The row that adds one, at the foot of the group."], [".diode-group", "class", "", "The header of the group."]],
         android: `DiodeCard(modifier: Modifier = Modifier, content: ColumnScope.() -> Unit)
 GroupHeader(name: String, value: String, note: String = "", progress: Float? = null, glyph: String? = null, onClick: () -> Unit)
 ValueRow(name: String, value: String, note: String = "", muted: Boolean = false, onClick: (() -> Unit)?)
@@ -783,6 +954,44 @@ AddRow(text: String, onClick: () -> Unit)`,
         rules: ["Its main action is its last element.", "Removing something needs no sheet: use the undo bar."],
       },
       {
+        id: "steps", name: "Steps", keywords: "wizard form stepper flow", isNew: true,
+        text: "The steps of a sheet, sliding from one to the next while its height follows.",
+        thumb: `<button class="diode-button">Next step</button>`,
+        examples: [{ html: `<diode-steps id="setup">
+  <div class="diode-field">
+    <label for="setup-name">Alarm name</label>
+    <input id="setup-name" class="diode-input" placeholder="Morning run">
+    <button type="button" class="diode-button" data-to="1">Next</button>
+  </div>
+  <div class="diode-list">
+    <button type="button" class="diode-row" data-to="0"><span>Every day</span></button>
+    <button type="button" class="diode-row" data-to="0"><span>Only once</span></button>
+  </div>
+</diode-steps>`,
+          run() {
+            const setup = document.querySelector("#setup");
+            setup.addEventListener("click", ({ target }) => {
+              const button = target.closest("[data-to]");
+              if (button) setup.index = button.dataset.to;
+            });
+          },
+          android: `DiodeSteps(step, key = { it }, depth = { it }) { shown ->
+  when (shown) {
+    0 -> {
+      DiodeTextField("Alarm name", name, onName, placeholder = "Morning run")
+      DiodeButton("Next", { step = 1 })
+    }
+    else -> DiodeCard {
+      ValueRow("Every day", "", onClick = { step = 0 })
+      ValueRow("Only once", "", onClick = { step = 0 })
+    }
+  }
+}` }],
+        api: [["children", "child", "", "One per step, in order."], ["index", "attribute", "0", "The step it shows. Set it to slide to another."]],
+        android: `DiodeSteps(step: T, key: (T) -> Any?, depth: (T) -> Int, content: ColumnScope.(T) -> Unit)`,
+        rules: ["Going forward comes from the right, going back comes from the left.", "Three steps at most: beyond that, it is a screen."],
+      },
+      {
         id: "undo-bar", name: "Undo bar", keywords: "snackbar notification",
         text: "Says what was just removed and puts it back. It replaces the “Are you sure?”.",
         thumb: `<div class="diode-undo diode-glass" style="position:static;width:100%"><span>Alarm removed</span><button>Undo</button></div>`,
@@ -803,7 +1012,7 @@ AddRow(text: String, onClick: () -> Unit)`,
         rules: ["For what cannot be undone, use a sheet that says what will be lost."],
       },
       {
-        id: "toast", name: "Toast", keywords: "snackbar notification alert message", webOnly: true,
+        id: "toast", name: "Toast", keywords: "snackbar notification alert message",
         text: "Says briefly what just happened, from one line of script. It looks like the undo bar, and handles its own time.",
         thumb: `<div class="diode-undo diode-glass" style="position:static;width:100%"><span>Alarm saved</span></div>`,
         examples: [
@@ -811,7 +1020,12 @@ AddRow(text: String, onClick: () -> Unit)`,
             imports: `import { toast } from "@petouha/diode";`,
             run() {
               document.querySelector("#show").addEventListener("click", () => toast("Alarm saved"));
-            } },
+            },
+            android: `val toast = rememberToast()
+
+DiodeScaffold(overlay = { DiodeToast(toast) }) {
+  DiodeButton("Save", { toast.show("Alarm saved") })
+}` },
           { title: "With an action", row: true, html: `<button type="button" class="diode-button diode-button--danger" id="remove">Remove</button>`,
             imports: `import { toast } from "@petouha/diode";`,
             run() {
@@ -821,9 +1035,16 @@ AddRow(text: String, onClick: () -> Unit)`,
                   onAction: () => toast("Morning run is back"),
                 });
               });
-            } },
+            },
+            android: `toast.show("Morning run removed", action = "Undo") { toast.show("Morning run is back") }` },
         ],
         api: [["toast(message, options)", "function", "", "Shows it, in place of the previous one. Returns a function that hides it."], ["action", "option", "\"\"", "The label of a button."], ["onAction", "option", "", "What that button does."], ["seconds", "option", "5", "How long it stays. It waits while the pointer or the focus is on it."]],
+        android: `rememberToast(): ToastState
+ToastState.show(text: String, action: String? = null, seconds: Int = 5, onAction: () -> Unit = {}): () -> Unit
+ToastState.hide()
+
+// In the overlay of a DiodeScaffold
+DiodeToast(state: ToastState)`,
         rules: ["Never for an error that needs an answer: it leaves by itself.", "One at a time."],
       },
       {
@@ -851,6 +1072,20 @@ AddRow(text: String, onClick: () -> Unit)`,
         android: `FloatingBar(items: List<BarItem>, glyph: DiodeGlyph, label: String, onAction: () -> Unit)
 BarItem(glyph: DiodeGlyph, label: String, current: Boolean = false, onClick: () -> Unit)`,
         rules: ["Only for the gesture people make ten times a day. Without one, leave the red button out."],
+      },
+      {
+        id: "bottom-bar", name: "Bottom bar", keywords: "footer action sticky", isNew: true,
+        text: "For a screen that expects a single action: it is spelled out, on glass, under the thumb.",
+        thumb: `<div class="diode-bottom-bar diode-glass" style="position:static;width:100%"><button class="diode-button diode-button--primary">Save</button></div>`,
+        examples: [{ stage: 180, html: `<div class="diode-bottom-bar diode-glass">
+  <button type="button" class="diode-button diode-button--primary">Save the alarm</button>
+</div>`,
+          android: `DiodeScaffold(bottomBar = {
+  DiodeBottomBar { DiodeButton("Save the alarm", onSave, Modifier.fillMaxWidth(), Emphasis.Primary) }
+}) { … }` }],
+        api: [[".diode-bottom-bar", "class", "", "Fixed at the bottom. Holds one button, which takes its width."], [".diode-glass", "class", "", "The frosted background, for what floats above scrolling content."]],
+        android: `DiodeBottomBar(content: () -> Unit)`,
+        rules: ["People browse the screen? Use the floating bar."],
       },
     ],
   },

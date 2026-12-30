@@ -598,6 +598,51 @@ export class DiodeTabs extends DiodeElement {
   }
 }
 
+/**
+ * `<diode-value text="7:45">`: a figure or a date that may change while you look at it. The new one takes the old one's place.
+ */
+export class DiodeValue extends DiodeElement {
+  static props = { text: String };
+
+  draw() {
+    const { text } = this;
+    if (this.textContent === text) return;
+    const first = !this.textContent;
+    this.textContent = text;
+    if (first) return;
+    this.animate([{ opacity: 0, translate: calm() ? "0" : "0 33%" }, { opacity: 1, translate: "0" }], { duration: 220, easing: EASE });
+  }
+}
+
+/**
+ * `<diode-steps index="0">`: the steps of a sheet, one child each. Set `index` to slide to another, while the height follows.
+ * Going forward comes from the right, going back comes from the left.
+ */
+export class DiodeSteps extends DiodeElement {
+  static props = { index: Number };
+  #shown = null;
+
+  draw() {
+    const steps = [...this.children];
+    if (!steps.length) return;
+    const index = Math.min(steps.length - 1, Math.max(0, this.index));
+    const before = this.#shown;
+    if (before === index && steps.every((step, i) => step.hidden === (i !== index))) return;
+    const height = this.offsetHeight;
+    // The step that leaves may hold the focus, which would then be lost.
+    const held = this.contains(document.activeElement);
+    steps.forEach((step, i) => { step.hidden = i !== index; });
+    this.#shown = index;
+    if (before === null || before === index) return;
+    slideIn(steps[index], Math.sign(index - before));
+    if (!calm()) this.animate([{ height: `${height}px`, overflow: "clip" }, { height: `${this.offsetHeight}px`, overflow: "clip" }], { duration: 220, easing: EASE });
+    if (held) {
+      steps[index].tabIndex = -1;
+      steps[index].focus({ preventScroll: true });
+    }
+  }
+}
+
 const isoDate = (year, month, day) => new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
 const today = () => {
   const now = new Date();
@@ -614,10 +659,11 @@ export function monthDays(year, month, start = 1) {
  * `<diode-calendar value="2026-12-22" marks="2026-12-03 2026-12-24">`: a month, one dot per day.
  * The chosen day is lit, today is red, the `marks` are dim. `min` and `max` are the first and last days that can be chosen.
  * `month` ("2026-12") is the one it shows. `start="0"` begins weeks on Sunday. Names of days and months follow the `lang` of the page.
+ * `shades` shows how much each day weighs instead: "2026-12-03:unlit 2026-12-04:dim 2026-12-05:lit". Days without one have no round.
  * `previous` and `next` are what a screen reader says for the two arrows, `marked` what it adds to a marked day. Fires `change`; `event.detail.value` is the day.
  */
 export class DiodeCalendar extends DiodeElement {
-  static props = { value: String, month: String, marks: String, min: String, max: String, start: String, previous: String, next: String, marked: String };
+  static props = { value: String, month: String, marks: String, shades: String, min: String, max: String, start: String, previous: String, next: String, marked: String };
   #focused = "";
 
   connectedCallback() {
@@ -697,6 +743,8 @@ export class DiodeCalendar extends DiodeElement {
     const inside = (day) => day.startsWith(shown);
     const open = (day) => inside(day) && !(this.min && day < this.min) && !(this.max && day > this.max);
     const marks = new Set(this.marks.split(/\s+/));
+    const shades = new Map(this.shades.split(/\s+/).filter(Boolean).map((shade) => shade.split(":")));
+    this.toggleAttribute("data-shaded", shades.size > 0);
     const now = today();
     const reachable = [this.#focused, this.value, now, days.find(open)].find((day) => day && open(day));
     [...grid.children].forEach((button, i) => {
@@ -706,6 +754,8 @@ export class DiodeCalendar extends DiodeElement {
       button.toggleAttribute("data-out", !inside(day));
       button.toggleAttribute("data-now", day === now);
       button.toggleAttribute("data-mark", marks.has(day));
+      if (shades.has(day)) button.dataset.shade = shades.get(day);
+      else delete button.dataset.shade;
       button.disabled = !open(day);
       button.tabIndex = day === reachable ? 0 : -1;
       button.setAttribute("aria-pressed", day === this.value);
@@ -825,6 +875,8 @@ DiodeCountdown.define("diode-countdown");
 DiodeSlider.define("diode-slider");
 DiodeStepper.define("diode-stepper");
 DiodeTabs.define("diode-tabs");
+DiodeValue.define("diode-value");
+DiodeSteps.define("diode-steps");
 
 let toastBar = null;
 let toastTimer = 0;

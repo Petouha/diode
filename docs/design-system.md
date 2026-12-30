@@ -188,6 +188,13 @@ A button is described by how much its action weighs.
 
 `DiodeDangerButton` has no `emphasis` parameter: the forbidden columns cannot be written.
 
+### Sizes
+
+`Small` is for a secondary place, like the end of a row: smaller to the eye, it still answers on 48 dp.
+`Large` is for a button alone on the screen. Everything else keeps the default.
+
+While its action runs, a button is **busy**: three dots replace the label, and it cannot be pressed twice.
+
 ### What is a “context”?
 
 The **screen** or the **sheet**. A card is not one, so it never has a filled button.
@@ -255,6 +262,14 @@ ones inside. No line, no card around it.
 [money module](#money-a-module-of-its-own).
 
 A switch does not vibrate the same way when it turns on and when it turns off.
+
+### Slider, stepper or list
+
+| Control         | When                                                                    |
+| --------------- | ----------------------------------------------------------------------- |
+| `DiodeSlider`   | set by feel: a volume. The value is always written beside it            |
+| `DiodeStepper`  | a small exact number: guests, rounds                                    |
+| `DiodeSelect`   | one choice in a longer list. Up to four, show them all instead          |
 
 ### Chip, checkbox or switch
 
@@ -352,8 +367,9 @@ white to black, and so do the lit dots. States keep their meaning and their orde
 | contrast, in both themes                   | only one large `DotText` per screen  |
 | no hardcoded color outside the tokens      | only one filled button per context   |
 | a small part always gets its dot           | the uses of red                      |
+| every component exists on both sides        | names that fit more than one app     |
 | nothing depends on the money module (web)  | the tone of the text                 |
-| how amounts are written and read           | names that fit more than one app     |
+| how amounts are written and read           |                                      |
 
 ## Where each platform stands
 
@@ -362,13 +378,15 @@ white to black, and so do the lit dots. States keep their meaning and their orde
 | tiles | `TileGrid`, `Tile`, `FigureTile`, `PillTile`, `RoundTile` | `.diode-tiles`, `.diode-tile--square`, `--dial`, `--pill`, `--round`, `--banner` |
 | a figure that shrinks to fit | `DiodeText(shrinks = true)`, `FigureTile` | `<diode-fit>` |
 | dots and icons | `DotText`, `DiodeIcon` | `<diode-dots>`, `<diode-icon>` |
-| measures | `Dial`, `DotGrid`, `DotColumns`, `DiodeCalendar`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-meter>`, `<diode-calendar>`; web only: `<diode-curve>`, `<diode-countdown>` |
+| measures | `Dial`, `DotGrid`, `DotColumns`, `DotCurve`, `DiodeCountdown`, `SegmentMeter` | `<diode-dial>`, `<diode-grid>`, `.diode-columns` with `<diode-column>`, `<diode-curve>`, `<diode-countdown>`, `<diode-meter>` |
+| days | `DiodeMonth` to pick a date, `DiodeCalendar` to show how much each day weighs | `<diode-calendar>`, with `shades` for the second |
 | lists | `DiodeCard`, `GroupHeader`, `ValueRow`, `AddRow`, `DiodeCheckRow` | `.diode-list`, `.diode-group`, `.diode-row` |
-| buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `.diode-icon-button`; web only: `--small`, `--large`, `aria-busy` |
-| tabs | not yet | `<diode-tabs>` |
+| buttons | `DiodeButton`, `DiodeDangerButton`, `DiodeIconButton`, `GlyphButton` | `.diode-button`, `--primary`, `--quiet`, `--danger`, `--small`, `--large`, `aria-busy`, `.diode-icon-button`, `.diode-glyph-button` |
+| several views | `DiodeTabs`, `DiodeSteps` | `<diode-tabs>`, `<diode-steps>` |
+| a figure that changes | `DiodeValue` | `<diode-value>` |
 | choices | `SegmentedControl`, `RoundChoice`, `DiodeChip`, `DiodeSwitchRow` | `.diode-segmented`, `.diode-rounds`, `.diode-chip`, `.diode-switch`, `.diode-check` |
-| inputs | `DiodeTextField` | `.diode-field`, `.diode-input`; web only: `.diode-select`, `<diode-slider>`, `<diode-stepper>`, on a `<textarea>` |
-| what floats | `FloatingBar`, `DiodeSheet`, `DiodeSteps`, `UndoBar` | `.diode-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo`; web only: `toast()` |
+| inputs | `DiodeTextField`, with `lines` for a longer text, `DiodeSelect`, `DiodeSlider`, `DiodeStepper`, `DiodeStepperRow` | `.diode-field`, `.diode-input`, also on a `<textarea>`, `.diode-select`, `<diode-slider>`, `<diode-stepper>` |
+| what floats | `FloatingBar`, `DiodeBottomBar`, `DiodeSheet`, `UndoBar`, `DiodeToast` | `.diode-bar`, `.diode-bottom-bar`, `<dialog class="diode-sheet">` with `closeOnBackdrop` and `closeOnPull`, `.diode-undo`, `toast()` |
 | money, apart | `Money`, `AmountKeypad` | `money.js`, `<diode-keypad>` |
 
 On the web, a choice is a real `<input>` and a sheet a real `<dialog>`: the keyboard, forms and screen
@@ -376,8 +394,9 @@ readers work without code. A `<diode-…>` element only exists for what CSS cann
 
 ## How Diode grows
 
-- A component joins the library when several kinds of apps could use it. It can start on one platform:
-  the table above says where it is missing.
+- A component joins the library when several kinds of apps could use it. It exists on Android
+  **and** on the web: a test refuses one that is missing on either side. Only the frame of an app stays on
+  Android (`DiodeScaffold`, `DiodePages`): on the web, that is the page itself.
 - It is named after what it looks like or does, never after what one app puts in it. It receives its
   texts ready to show: it does not write a sentence itself.
 - It arrives with its place in the catalogue or on the site.
