@@ -3,8 +3,12 @@ package com.petouha.diode
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -245,12 +249,14 @@ fun BoxScope.DiodeSheet(
     drag.onClose = onDismiss
     // Let go, the sheet leaves from where the finger left it. The next one starts from its place.
     LaunchedEffect(visible) { if (visible) drag.offset.snapTo(0f) }
-    AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
+    val scrim = Diode.colors.scrim
+    AnimatedVisibility(visible, enter = EnterTransition.None, exit = ExitTransition.None) {
+        // The color fades, not the layer: a translucent layer as large as the screen is drawn twice on every frame.
+        val shade by transition.animateFloat({ spring(stiffness = Spring.StiffnessMediumLow) }, label = "scrim") { if (it == EnterExitState.Visible) 1f else 0f }
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = 1f - (drag.offset.value / drag.height.coerceAtLeast(1)).coerceIn(0f, 1f) }
-                .background(Diode.colors.scrim)
+                .drawBehind { drawRect(scrim, alpha = shade * (1f - (drag.offset.value / drag.height.coerceAtLeast(1)).coerceIn(0f, 1f))) }
                 .clickable(remember { MutableInteractionSource() }, null, onClickLabel = close, onClick = onDismiss),
         )
     }
